@@ -227,6 +227,11 @@
   cards.forEach(function (card) {
     card.setAttribute('aria-pressed', 'false');
     card.addEventListener('click', function () { slam(card); });
+    card.addEventListener('animationend', function (e) {
+      if (e.animationName === 'promoDeal') card.classList.add('is-dealt');
+    });
+    // Safety: force opaque steady state even if animation is interrupted
+    window.setTimeout(function () { card.classList.add('is-dealt'); }, 900);
   });
   applyReceipt('default');
 

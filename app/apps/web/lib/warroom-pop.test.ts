@@ -6,9 +6,11 @@ import { describe, expect, it } from "vitest";
 import {
   isSelectionOverlayOpen,
   rarityGemKind,
+  reqProgressFillPercent,
   selectionStrokeOpacity,
   shellForCardId,
   showsRarityGem,
+  WARROOM_CARD_ICON_IDS,
 } from "../app/play/warroom-chrome";
 import { WARROOM_BANNED_COLORS, WARROOM_TOKENS } from "../app/warroom-tokens";
 
@@ -99,5 +101,28 @@ describe("War-Room Pop v2.0", () => {
     expect(css).toMatch(
       /\.war-table\.overlay-open \.hand-card\.selected \.wr-select-stroke \{\s*opacity: 0;/,
     );
+    expect(css).toContain("overflow: visible");
+    expect(css).toContain("outline: 3px solid #c8ff00");
+    expect(css).toContain(".wr-hud-btn");
+    expect(css).toContain("box-shadow: 0 4px 0 #0b0e17");
+    expect(css).toContain(".forced-window.catch-up.war-ritual");
+    expect(css).toContain("background: rgba(19, 24, 38, 0.78)");
+  });
+
+  it("keeps the requirement track empty at 0 progress", () => {
+    expect(reqProgressFillPercent(0, 200)).toBe(0);
+    expect(reqProgressFillPercent(0, 100)).toBe(0);
+    expect(reqProgressFillPercent(40, 200)).toBe(20);
+    const css = readFileSync(cssPath, "utf8");
+    expect(css).toContain(".wr-req-track");
+    expect(css).toMatch(/\.wr-req-track \{[\s\S]*background: #1e263d;/);
+  });
+
+  it("gives each action card a unique semantic icon id", () => {
+    expect(new Set(WARROOM_CARD_ICON_IDS).size).toBe(WARROOM_CARD_ICON_IDS.length);
+    const cards = readFileSync(join(webRoot, "app/play/warroom-cards.tsx"), "utf8");
+    for (const id of WARROOM_CARD_ICON_IDS) {
+      expect(cards).toContain(`data-icon="${id}"`);
+    }
   });
 });

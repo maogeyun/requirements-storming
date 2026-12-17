@@ -115,6 +115,38 @@ export function fanAngleDeg(index: number, count: number): number {
   return -5.5 + t * 11;
 }
 
+/** Requirement milestone track fill. 0 progress must stay 0%, never a full lime bar. */
+export function reqProgressFillPercent(progress: number, target: number): number {
+  if (target <= 0) return 0;
+  return Math.min(100, Math.max(0, (progress / target) * 100));
+}
+
+export const WARROOM_CARD_ICON_IDS = [
+  "S-01",
+  "S-02",
+  "S-03",
+  "S-04",
+  "S-05",
+  "S-06",
+  "S-07",
+  "S-08",
+  "B-01",
+  "B-02",
+  "B-03",
+  "B-04",
+  "B-05",
+  "C-01",
+  "C-02",
+  "C-03",
+  "C-04",
+  "C-05",
+  "C-06",
+  "C-07",
+  "C-12",
+  "C-13",
+  "C-14",
+] as const;
+
 /** Overlay / modal / dark-mark open: underlying selection stroke must be fully hidden. */
 export function selectionStrokeOpacity(overlayOpen: boolean): 0 | 1 {
   return overlayOpen ? 0 : 1;

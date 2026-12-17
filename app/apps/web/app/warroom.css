@@ -181,8 +181,17 @@ button.demo:active {
 
 .wr-hud-btn {
   width: 100%;
-  min-height: 48px;
+  min-height: 52px;
   font-size: 0.95rem;
+  border: 3px solid #0b0e17;
+  box-shadow: 0 4px 0 #0b0e17;
+  margin-bottom: 4px;
+}
+
+.wr-hud-btn:disabled {
+  opacity: 0.78;
+  filter: none;
+  box-shadow: 0 4px 0 #0b0e17;
 }
 
 .wr-hud-btn.play {
@@ -335,12 +344,28 @@ button.demo:active {
 }
 
 .war-board {
-  width: min(800px, 100%);
+  width: min(860px, 100%);
   display: grid;
-  grid-template-columns: 88px minmax(280px, 1fr) 88px;
-  align-items: center;
-  gap: 18px 28px;
   justify-items: center;
+  gap: 18px;
+}
+
+.war-board-row {
+  display: grid;
+  grid-template-columns: 96px 280px 96px;
+  align-items: center;
+  justify-items: center;
+  gap: 28px;
+}
+
+.stage-card.req-face {
+  width: 280px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
 }
 
 .wr-card {
@@ -352,12 +377,12 @@ button.demo:active {
 }
 
 .wr-card-portrait {
-  width: 112px;
-  height: 140px;
+  width: 132px;
+  height: 164px;
   display: grid;
-  grid-template-rows: 22px 34px auto auto auto;
-  padding: 0 0 6px;
-  overflow: hidden;
+  grid-template-rows: 24px 36px auto auto auto;
+  padding: 0 0 8px;
+  overflow: visible;
   position: relative;
 }
 
@@ -412,8 +437,7 @@ button.demo:active {
   text-align: center;
   padding: 0 6px;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow: visible;
 }
 
 .wr-card-desc {
@@ -421,9 +445,9 @@ button.demo:active {
   color: var(--ink-secondary);
   text-align: center;
   padding: 0 6px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.25;
+  white-space: normal;
+  overflow: visible;
 }
 
 .wr-card-key {
@@ -471,7 +495,7 @@ button.demo:active {
   position: relative;
   margin: 22px 16px 0;
   height: 18px;
-  background: #c8ff00;
+  background: #1e263d;
   border: 2px solid #14161f;
 }
 
@@ -489,12 +513,13 @@ button.demo:active {
 
 .wr-req-node i {
   display: block;
-  width: 10px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
   margin: 0 auto;
   border-radius: 50%;
   background: #f7f4eb;
   border: 2px solid #14161f;
+  box-shadow: 0 0 0 1px #f7f4eb;
 }
 
 .wr-req-node.hit i {
@@ -529,8 +554,10 @@ button.demo:active {
 }
 
 .wr-chip-bug {
-  background: #ff3b30;
-  color: #fff;
+  background: #14161f;
+  color: #f7f4eb;
+  border: 6px solid #ff3b30;
+  box-shadow: 0 0 0 3px #14161f, var(--card-shadow);
 }
 
 .wr-chip-debt {
@@ -544,7 +571,6 @@ button.demo:active {
 }
 
 .war-event-slot {
-  grid-column: 2;
   min-height: 48px;
   width: 280px;
   border: 3px solid var(--accent-crimson);
@@ -559,26 +585,35 @@ button.demo:active {
 
 .war-hand-dock {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 180px;
+  grid-template-columns: minmax(0, 1fr) 188px;
   gap: 12px;
   align-items: end;
-  min-height: 210px;
+  min-height: 236px;
+  overflow: visible;
 }
 
 .hand-fan {
-  min-height: 180px;
-  padding: 18px 8px 8px;
+  min-height: 214px;
+  padding: 32px 8px 8px;
+  overflow: visible;
+  gap: 16px;
 }
 
 .hand-fan li {
-  width: 112px;
-  margin-left: -18px;
+  width: 132px;
+  margin-left: 0;
+  overflow: visible;
+}
+
+.hand-fan li:has(.hand-card.selected) {
+  z-index: 8;
+  position: relative;
 }
 
 .hand-card {
-  width: 112px;
-  min-height: 140px;
-  height: 140px;
+  width: 132px;
+  min-height: 164px;
+  height: 164px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -588,8 +623,8 @@ button.demo:active {
 }
 
 .hand-card .wr-card-portrait {
-  width: 112px;
-  height: 140px;
+  width: 132px;
+  height: 164px;
 }
 
 .hand-card.legal {
@@ -602,9 +637,18 @@ button.demo:active {
   filter: grayscale(0.28);
 }
 
-.war-table.overlay-open .hand-card.illegal {
-  opacity: 1;
-  filter: none;
+.hand-card.selected,
+.hand-card.selected.illegal,
+.hand-card.selected:disabled {
+  opacity: 1 !important;
+  filter: none !important;
+}
+
+.war-table.overlay-open .hand-card,
+.war-table.overlay-open .hand-card.illegal,
+.war-table.overlay-open .hand-card:disabled {
+  opacity: 1 !important;
+  filter: none !important;
 }
 
 .hand-card.legal:hover .wr-card-portrait {
@@ -612,14 +656,19 @@ button.demo:active {
 }
 
 .hand-card.selected {
-  z-index: 4;
+  z-index: 9;
+  position: relative;
   transform: rotate(0deg) translateY(-16px) !important;
   border: 0 !important;
   box-shadow: none !important;
 }
 
 .hand-card.selected .wr-card-portrait {
-  box-shadow: var(--card-shadow);
+  outline: 3px solid #c8ff00;
+  outline-offset: 0;
+  box-shadow:
+    0 0 12px 3px rgba(200, 255, 0, 0.7),
+    var(--card-shadow);
 }
 
 .war-table.overlay-open .hand-card.selected,
@@ -653,8 +702,9 @@ button.demo:active {
   position: absolute;
   inset: -3px;
   border: 3px solid #c8ff00;
-  box-shadow: 0 0 10px 2px rgba(200, 255, 0, 0.55);
+  box-shadow: 0 0 12px 3px rgba(200, 255, 0, 0.7);
   opacity: var(--wr-select-opacity, 1);
+  z-index: 2;
 }
 
 .war-table.overlay-open .wr-select-stroke,
@@ -667,14 +717,41 @@ button.demo:active {
 }
 
 .war-table.overlay-open .hand-card.selected .wr-card-portrait {
+  outline: none !important;
   outline-color: transparent;
   box-shadow: var(--card-shadow);
 }
 
+.wr-action-group {
+  display: grid;
+  gap: 10px;
+  align-content: end;
+  justify-items: stretch;
+}
+
+.wr-end-turn,
 .wr-cta {
   min-width: 168px;
+  min-height: 56px;
+  font-size: 1.02rem;
+  border: 3px solid #14161f;
+  box-shadow: 0 4px 0 #0b0e17;
+}
+
+.wr-end-turn {
+  background: var(--accent-cobalt);
+  color: #f7f4eb;
+}
+
+.wr-cta {
   min-height: 64px;
   font-size: 1.05rem;
+}
+
+.wr-cta:disabled,
+.wr-end-turn:disabled {
+  opacity: 0.72;
+  filter: none;
 }
 
 .hand-rail-actions,
@@ -692,14 +769,20 @@ button.demo:active {
   margin-bottom: 8px;
 }
 
-.war-ritual {
+.war-ritual,
+.forced-window.war-ritual,
+.forced-window.catch-up.war-ritual,
+.forced-window.sprint.war-ritual,
+.forced-window.sprint.info-layer.war-ritual {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: 90;
   display: grid;
   place-items: center;
-  background: rgba(19, 24, 38, 0.72);
+  background: rgba(19, 24, 38, 0.78);
   padding: 24px;
+  animation: none;
+  border: 0;
 }
 
 .war-banner {
@@ -716,6 +799,18 @@ button.demo:active {
 .war-banner.orange {
   background: var(--accent-orange);
   color: var(--ink-primary);
+}
+
+.war-banner h2,
+.forced-window.catch-up h2,
+.forced-window h2,
+.war-banner.orange h2 {
+  color: #14161f;
+  font-weight: 900;
+}
+
+.war-banner:not(.orange) h2 {
+  color: #ffffff;
 }
 
 .war-banner .hazard-bar {
@@ -755,16 +850,19 @@ button.demo:active {
 }
 
 .forced-window,
+.forced-window.catch-up,
+.forced-window.sprint,
+.forced-window.sprint.info-layer,
 .settlement-layer,
 .table-detail-layer,
 .perf-bar-overlay,
 .mid-ritual-board {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: 90;
   margin: 0;
   border: 0;
-  background: rgba(19, 24, 38, 0.72);
+  background: rgba(19, 24, 38, 0.78);
   animation: none;
   display: grid;
   place-items: center;
@@ -832,9 +930,21 @@ button.demo:active {
 }
 
 .ops-cover {
-  background: rgba(19, 24, 38, 0.55);
-  color: var(--accent-lime);
-  border-radius: 0;
+  display: none;
+}
+
+.bid-row,
+.bid-pills,
+.forced-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.bid-row {
+  flex-direction: column;
+  align-items: center;
 }
 
 .open-entry,
@@ -846,11 +956,19 @@ button.demo:active {
 }
 
 .bid-pill {
+  min-width: 40px;
+  min-height: 40px;
   border-radius: 0;
-  background: var(--accent-lime);
-  color: var(--ink-primary);
-  border: 3px solid var(--hard-edge);
-  box-shadow: 0 4px 0 var(--hard-edge);
+  background: #f7f4eb;
+  color: #14161f;
+  border: 3px solid #14161f;
+  box-shadow: 0 4px 0 #0b0e17;
+}
+
+.bid-pill.selected {
+  background: #c8ff00;
+  color: #14161f;
+  border-color: #14161f;
 }
 
 .online-hand-card {

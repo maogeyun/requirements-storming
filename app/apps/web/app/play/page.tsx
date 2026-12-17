@@ -29,7 +29,8 @@ import type {
   TurnPhase,
 } from "@rs/shared";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { CoachTip } from "../coach-tip";
 import {
   STEP3_LINE,
@@ -324,6 +325,7 @@ export default function PlayShellPage() {
   const [commitGen, setCommitGen] = useState(0);
   const [botFlash, setBotFlash] = useState<string | null>(null);
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
+  const [selectedHandIndex, setSelectedHandIndex] = useState<number | null>(null);
   const [selectedVariantKey, setSelectedVariantKey] = useState<string | null>(null);
   const [illegalHint, setIllegalHint] = useState<string | null>(null);
   const [tableDetail, setTableDetail] = useState<TableDetailKind>(null);
@@ -393,6 +395,7 @@ export default function PlayShellPage() {
 
   function clearCardSelection() {
     setSelectedCardId(null);
+    setSelectedHandIndex(null);
     setSelectedVariantKey(null);
     setIllegalHint(null);
   }
@@ -632,7 +635,7 @@ export default function PlayShellPage() {
     runLegal(selectedPlayAction);
   }
 
-  function onHandCardActivate(cardId: string) {
+  function onHandCardActivate(cardId: string, index: number) {
     if (opsBlocked || actionBarLocked) return;
     const enabled = enabledPlayActions(legal, cardId);
     const turnAllowsPlay =
@@ -646,12 +649,13 @@ export default function PlayShellPage() {
       const reason = illegalReasonForCard(legal, cardId, turnAllowsPlay);
       setIllegalHint(`为何不可：${reason}`);
       setSelectedCardId(null);
+      setSelectedHandIndex(null);
       setSelectedVariantKey(null);
       return;
     }
 
     setIllegalHint(null);
-    if (selectedCardId === cardId) {
+    if (selectedCardId === cardId && selectedHandIndex === index) {
       if (enabled.length === 1) {
         runLegal(enabled[0]!);
         return;
@@ -665,6 +669,7 @@ export default function PlayShellPage() {
     }
 
     setSelectedCardId(cardId);
+    setSelectedHandIndex(index);
     if (enabled.length === 1 && enabled[0]!.action.type === "PLAY_CARD") {
       setSelectedVariantKey(playVariantKey(enabled[0]!.action));
     } else {
@@ -1018,6 +1023,11 @@ export default function PlayShellPage() {
 
   if (!state) return null;
 
+  function renderForcedPortal(node: ReactNode) {
+    if (typeof document === "undefined") return node;
+    return createPortal(node, document.body);
+  }
+
   const pending = state.pendingDarkBid;
   const interaction = state.pendingInteraction;
   const activePlayer = state.players.find((p) => p.id === activeSeat)!;
@@ -1235,31 +1245,33 @@ export default function PlayShellPage() {
 
       <section className="war-center" aria-label="中央需求战情板">
         <div className="war-board">
-          <WarRoomStatusChip kind="bug" count={publicBugs} label="Bug" />
-          <button
-            type="button"
-            className="stage-card req-face"
-            aria-label="当前需求"
-            onClick={() =>
-              setTableDetail((prev) => (prev === "requirement" ? null : "requirement"))
-            }
-            style={{ padding: 0, border: 0, background: "transparent", boxShadow: "none" }}
-          >
-            {state.requirementId ? (
-              <WarRoomRequirementCard
-                cardId={state.requirementId}
-                progress={state.progress}
-                target={state.totalProgressTarget}
-              />
-            ) : (
-              <span>本 Sprint 未抽需求</span>
-            )}
-          </button>
-          <WarRoomStatusChip
-            kind="debt"
-            count={state.publicDebt}
-            label="公共债"
-          />
+          <div className="war-board-row">
+            <WarRoomStatusChip kind="bug" count={publicBugs} label="Bug" />
+            <button
+              type="button"
+              className="stage-card req-face"
+              aria-label="当前需求"
+              onClick={() =>
+                setTableDetail((prev) => (prev === "requirement" ? null : "requirement"))
+              }
+              style={{ padding: 0, border: 0, background: "transparent", boxShadow: "none" }}
+            >
+              {state.requirementId ? (
+                <WarRoomRequirementCard
+                  cardId={state.requirementId}
+                  progress={state.progress}
+                  target={state.totalProgressTarget}
+                />
+              ) : (
+                <span>本 Sprint 未抽需求</span>
+              )}
+            </button>
+            <WarRoomStatusChip
+              kind="debt"
+              count={state.publicDebt}
+              label="公共债"
+            />
+          </div>
           <button
             type="button"
             className={`war-event-slot ${eventDef ? "filled" : "empty"}`}
@@ -1443,11 +1455,6 @@ export default function PlayShellPage() {
         }`}
         aria-label="底部手牌坞"
       >
-        {opsBlocked && (
-          <div className="ops-cover local-cover" aria-hidden>
-            <span>强制窗进行中 · 完成本座强制响应后继续</span>
-          </div>
-        )}
         <div className="local-hand-block">
           <div className="phase-rail" ref={phaseBarRef} tabIndex={-1}>
             {phaseRailActions.map((item, index) => (
@@ -1461,18 +1468,6 @@ export default function PlayShellPage() {
                 {barActionLabel(item)}
               </button>
             ))}
-            {cornerPinActions
-              .filter((item) => item.action.type !== "USE_BASE_OVERTIME")
-              .map((item, index) => (
-                <button
-                  key={`pin-${item.action.type}-${index}`}
-                  type="button"
-                  disabled={!item.enabled || opsBlocked || actionBarLocked}
-                  onClick={() => runLegal(item)}
-                >
-                  {barActionLabel(item)}
-                </button>
-              ))}
           </div>
           {illegalHint ? <p className="hand-hint">{illegalHint}</p> : null}
           {error && <p className="error">{error}</p>}
@@ -1502,7 +1497,8 @@ export default function PlayShellPage() {
               {activePlayer.hand.map((cardId, index) => {
                 const enabled = enabledPlayActions(legal, cardId);
                 const isLegal = enabled.length > 0 && !opsBlocked && !actionBarLocked;
-                const isSelected = selectedCardId === cardId;
+                const isSelected =
+                  selectedCardId === cardId && selectedHandIndex === index;
                 const plays = playActionsForCard(legal, cardId);
                 const angle = isSelected ? 0 : fanAngleDeg(index, activePlayer.hand.length);
                 const greyReason = !isLegal
@@ -1518,9 +1514,9 @@ export default function PlayShellPage() {
                   <li key={`${cardId}-${index}`}>
                     <button
                       type="button"
-                      className={`hand-card ${isLegal ? "legal" : "illegal"} ${
-                        isSelected ? "selected" : ""
-                      }`}
+                      className={`hand-card ${
+                        isLegal || isSelected ? "legal" : "illegal"
+                      } ${isSelected ? "selected" : ""}`}
                       style={{ transform: `rotate(${angle}deg)` }}
                       disabled={opsBlocked || actionBarLocked}
                       title={greyReason}
@@ -1528,7 +1524,7 @@ export default function PlayShellPage() {
                       aria-disabled={!isLegal}
                       onClick={(e) => {
                         e.stopPropagation();
-                        onHandCardActivate(cardId);
+                        onHandCardActivate(cardId, index);
                       }}
                       onPointerDown={() => {
                         if (isLegal || opsBlocked || actionBarLocked) return;
@@ -1555,15 +1551,31 @@ export default function PlayShellPage() {
             </ul>
           )}
         </div>
-        <button
-          type="button"
-          className="primary confirm-play wr-cta"
-          ref={confirmPlayRef}
-          disabled={!selectedPlayAction || opsBlocked || actionBarLocked}
-          onClick={confirmSelectedPlay}
-        >
-          确认出牌
-        </button>
+        <div className="wr-action-group">
+          {cornerPinActions
+            .filter((item) => item.action.type !== "USE_BASE_OVERTIME")
+            .map((item, index) => (
+              <button
+                key={`pin-${item.action.type}-${index}`}
+                type="button"
+                className="wr-end-turn"
+                disabled={!item.enabled || opsBlocked || actionBarLocked}
+                title={actionBarLocked ? "Bot 回合自动中" : item.reason}
+                onClick={() => runLegal(item)}
+              >
+                {barActionLabel(item)}
+              </button>
+            ))}
+          <button
+            type="button"
+            className="primary confirm-play wr-cta"
+            ref={confirmPlayRef}
+            disabled={!selectedPlayAction || opsBlocked || actionBarLocked}
+            onClick={confirmSelectedPlay}
+          >
+            确认出牌
+          </button>
+        </div>
       </section>
 
       <details className="log-drawer">
@@ -1575,7 +1587,7 @@ export default function PlayShellPage() {
         </ul>
       </details>
 
-      {showForcedUi && forced === "c14" && interaction?.type === "C14" && (
+      {showForcedUi && forced === "c14" && interaction?.type === "C14" && renderForcedPortal(
         <section
           className="forced-window war-ritual"
           role="alertdialog"
@@ -1614,10 +1626,10 @@ export default function PlayShellPage() {
                 ))}
             </div>
           </div>
-        </section>
+        </section>,
       )}
 
-      {showForcedUi && forced === "catch_up_dark_bid" && pending && !pending.resolved && (
+      {showForcedUi && forced === "catch_up_dark_bid" && pending && !pending.resolved && renderForcedPortal(
         <section
           className="forced-window catch-up war-ritual"
           role="alertdialog"
@@ -1672,10 +1684,10 @@ export default function PlayShellPage() {
                 ))}
             </div>
           </div>
-        </section>
+        </section>,
       )}
 
-      {sprintSwitchOpen && state.sprintSwitchInfo && (
+      {sprintSwitchOpen && state.sprintSwitchInfo && renderForcedPortal(
         <section
           className="forced-window sprint info-layer war-ritual"
           role="dialog"
@@ -1694,10 +1706,10 @@ export default function PlayShellPage() {
               知道了
             </button>
           </div>
-        </section>
+        </section>,
       )}
 
-      {infoTip?.kind === "dark_bid_reveal" && (
+      {infoTip?.kind === "dark_bid_reveal" && renderForcedPortal(
         <div className="war-ritual" role="dialog" aria-label="暗标揭晓">
           <div className="war-banner orange">
             <div className="hazard-bar" />
@@ -1708,10 +1720,10 @@ export default function PlayShellPage() {
               知道了
             </button>
           </div>
-        </div>
+        </div>,
       )}
 
-      {crossLineOpen && (
+      {crossLineOpen && renderForcedPortal(
         <div
           className="settlement-layer"
           role="dialog"
@@ -1774,7 +1786,7 @@ export default function PlayShellPage() {
               </button>
             )}
           </div>
-        </div>
+        </div>,
       )}
     </main>
   );

@@ -1485,12 +1485,14 @@
   overflow: auto;
   padding: 16px 18px 28px;
   background: #fff;
+  color: #111827;
 }
 
 .page-promo .promo-boss-mode-sheet table {
   width: 100%;
   border-collapse: collapse;
   font-size: 14px;
+  color: #111827;
 }
 
 .page-promo .promo-boss-mode-sheet th,
@@ -1499,10 +1501,12 @@
   padding: 10px 12px;
   text-align: left;
   vertical-align: top;
+  color: #111827;
 }
 
 .page-promo .promo-boss-mode-sheet th {
-  background: #f0f0f0;
+  background: #E5E7EB;
+  color: #111827;
   font-weight: 700;
 }
 
@@ -1512,7 +1516,7 @@
 
 .page-promo .promo-boss-mode-footnote {
   margin: 14px 0 0;
-  color: #777;
+  color: #4B5563;
   font-size: 12px;
 }
 

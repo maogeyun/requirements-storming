@@ -95,6 +95,22 @@ export function cardFaceShortDesc(cardId: string): string {
   return face.shortDesc;
 }
 
+/** Event trigger marks from the locked card-face inventory. */
+export const EVENT_KEY_MARKS: Readonly<Record<string, string>> = {
+  "E-01": "—",
+  "E-02": "▲",
+  "E-03": "||",
+  "E-04": "—",
+  "E-05": "1R",
+  "E-06": "—",
+  "E-07": "—",
+  "E-08": "1R",
+  "E-09": "—",
+};
+
+/** Phase 1 leftover P2: R-01 milestone numbers drop 4px for vertical centering. */
+export const REQ_PROGRESS_NUMBER_SHIFT_PX = 4;
+
 export function cardFaceKeyNumber(cardId: string): string {
   const action = getActionCard(cardId);
   if (action) return `${action.workHours}h`;
@@ -102,6 +118,7 @@ export function cardFaceKeyNumber(cardId: string): string {
   if (req) return "★".repeat(req.difficulty);
   const okr = getOkrCard(cardId);
   if (okr) return `+${okr.reward}`;
+  if (cardId in EVENT_KEY_MARKS) return EVENT_KEY_MARKS[cardId] ?? "";
   return "";
 }
 
@@ -145,7 +162,48 @@ export const WARROOM_CARD_ICON_IDS = [
   "C-12",
   "C-13",
   "C-14",
+  "E-01",
+  "E-02",
+  "E-03",
+  "E-04",
+  "E-05",
+  "E-06",
+  "E-07",
+  "E-08",
+  "E-09",
+  "R-01",
+  "R-02",
+  "R-03",
+  "R-04",
+  "R-05",
+  "R-06",
+  "O-01",
+  "O-02",
+  "O-03",
+  "O-04",
+  "O-05",
+  "O-06",
+  "ST-1",
+  "ST-2",
+  "ST-3",
+  "ST-4",
 ] as const;
+
+export const WARROOM_ACTION_IDS = WARROOM_CARD_ICON_IDS.slice(0, 23);
+export const WARROOM_EVENT_IDS = [
+  "E-01",
+  "E-02",
+  "E-03",
+  "E-04",
+  "E-05",
+  "E-06",
+  "E-07",
+  "E-08",
+  "E-09",
+] as const;
+export const WARROOM_OKR_IDS = ["O-01", "O-02", "O-03", "O-04", "O-05", "O-06"] as const;
+export const WARROOM_REQ_IDS = ["R-01", "R-02", "R-03", "R-04", "R-05", "R-06"] as const;
+export const WARROOM_STATUS_IDS = ["Bug", "个人债", "公共债", "垫底"] as const;
 
 /** Overlay / modal / dark-mark open: underlying selection stroke must be fully hidden. */
 export function selectionStrokeOpacity(overlayOpen: boolean): 0 | 1 {

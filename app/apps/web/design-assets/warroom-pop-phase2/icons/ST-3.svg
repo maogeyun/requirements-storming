@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none">
+  <g transform="translate(2.0000 5.9998) scale(1.0000)">
+    <path fill="none" d="M3 1.00027H25C26.1046 1.00027 27 1.8957 27 3.00027V17.0003C27 18.1048 26.1046 19.0003 25 19.0003H3C1.89543 19.0003 1 18.1048 1 17.0003V3.00027C1 1.8957 1.89543 1.00027 3 1.00027Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#14161F" />
+    <path fill="none" d="M12 1.00027L10 7.00027L14 11.0003L12 19.0003" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#14161F" />
+    <path fill="none" d="M4 6.00027H8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#14161F" />
+    <path d="M18 10.6003C18.8837 10.6003 19.6 9.88393 19.6 9.00027C19.6 8.11662 18.8837 7.40027 18 7.40027C17.1163 7.40027 16.4 8.11662 16.4 9.00027C16.4 9.88393 17.1163 10.6003 18 10.6003Z" fill="#14161F" />
+    <path d="M23.5 7.10027C24.3837 7.10027 25.1 6.38393 25.1 5.50027C25.1 4.61662 24.3837 3.90027 23.5 3.90027C22.6163 3.90027 21.9 4.61662 21.9 5.50027C21.9 6.38393 22.6163 7.10027 23.5 7.10027Z" fill="#14161F" />
+    <path d="M23.5 15.1003C24.3837 15.1003 25.1 14.3839 25.1 13.5003C25.1 12.6166 24.3837 11.9003 23.5 11.9003C22.6163 11.9003 21.9 12.6166 21.9 13.5003C21.9 14.3839 22.6163 15.1003 23.5 15.1003Z" fill="#14161F" />
+    <path fill="none" d="M19.5 8.00027L22 6.50027M19.5 10.0003L22 12.0003" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#14161F" />
+  </g>
+</svg>

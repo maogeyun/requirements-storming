@@ -36,5 +36,5 @@ export const WARROOM_BANNED_COLORS = [
 export const WARROOM_RARITY_GEMS = {
   N: { kind: "dot" as const, fill: "#9AA0AE" },
   R: { kind: "ring" as const, fill: "transparent", stroke: "#FFFFFF", strokeWidthPx: 2 },
-  E: { kind: "diamond" as const, fill: "#FF6B00" },
+  E: { kind: "diamond" as const, fill: "#FF6B00", stroke: "#14161F", strokeWidthPx: 1 },
 } as const;

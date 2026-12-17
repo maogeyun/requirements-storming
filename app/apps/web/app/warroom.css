@@ -423,6 +423,8 @@ button.demo:active {
   width: 9px;
   height: 9px;
   background: #ff6b00;
+  border: 1px solid #14161f;
+  box-sizing: border-box;
   transform: rotate(45deg);
 }
 
@@ -441,12 +443,12 @@ button.demo:active {
 }
 
 .wr-card-desc {
-  font-size: 0.62rem;
+  font-size: 0.56rem;
   color: var(--ink-secondary);
   text-align: center;
-  padding: 0 6px;
+  padding: 0 4px;
   line-height: 1.25;
-  white-space: normal;
+  white-space: nowrap;
   overflow: visible;
 }
 
@@ -462,9 +464,16 @@ button.demo:active {
   width: 112px;
   height: 140px;
   background: #131826;
-  border: 3px solid #14161f;
+  border: 0;
+  box-shadow: var(--card-shadow);
   display: grid;
   place-items: center;
+  overflow: hidden;
+  padding: 0;
+}
+
+.wr-card-back svg {
+  display: block;
 }
 
 .wr-card-req {
@@ -481,9 +490,27 @@ button.demo:active {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 10px;
+  padding: 0 12px;
   font-size: 0.82rem;
   font-weight: 800;
+}
+
+.wr-req-header > span:first-child {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.wr-req-id {
+  color: #c8ff00;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.wr-req-title {
+  color: #f7f4eb;
+  font-size: 0.95rem;
 }
 
 .wr-req-stars {
@@ -528,7 +555,7 @@ button.demo:active {
 
 .wr-req-node em {
   display: block;
-  margin-top: 8px;
+  margin-top: 12px;
   font-style: normal;
   font-size: 0.68rem;
   color: #14161f;
@@ -549,21 +576,32 @@ button.demo:active {
   place-items: center;
   text-align: center;
   font-weight: 900;
-  border: 6px solid #14161f;
-  box-shadow: 0 0 0 3px #f7f4eb, var(--card-shadow);
-}
-
-.wr-chip-bug {
   background: #14161f;
   color: #f7f4eb;
-  border: 6px solid #ff3b30;
+  border: 8px solid #ff3b30;
   box-shadow: 0 0 0 3px #14161f, var(--card-shadow);
 }
 
+.wr-chip-bug,
+.wr-chip-personal,
+.wr-chip-public,
 .wr-chip-debt {
   background: #14161f;
   color: #f7f4eb;
+  border: 8px solid #ff3b30;
+  box-shadow: 0 0 0 3px #14161f, var(--card-shadow);
+}
+
+.wr-chip-last {
+  background: #14161f;
+  color: #f7f4eb;
+  border: 8px solid #5e6472;
   box-shadow: 0 0 0 3px #ff3b30, var(--card-shadow);
+}
+
+.wr-chip strong {
+  font-size: 0.92rem;
+  letter-spacing: 0.02em;
 }
 
 .wr-chip span {
@@ -933,6 +971,10 @@ button.demo:active {
   display: none;
 }
 
+nextjs-portal {
+  display: none !important;
+}
+
 .bid-row,
 .bid-pills,
 .forced-actions {
@@ -975,6 +1017,58 @@ button.demo:active {
   border-radius: 0;
   border: 3px solid var(--ink-primary);
   background: var(--surface-card);
+}
+
+.wr-gallery {
+  min-height: 100vh;
+  padding: 28px 32px 40px;
+  color: #f7f4eb;
+}
+
+.wr-gallery h1 {
+  margin: 0 0 22px;
+  font-size: 1.35rem;
+  font-weight: 900;
+}
+
+.wr-gallery-grid {
+  display: grid;
+  gap: 18px 16px;
+}
+
+.wr-gallery-action {
+  grid-template-columns: repeat(8, 112px);
+}
+
+.wr-gallery-events {
+  grid-template-columns: repeat(8, 112px);
+}
+
+.wr-gallery .wr-card-portrait {
+  width: 112px;
+  height: 140px;
+  grid-template-rows: 22px 36px auto auto 1fr;
+}
+
+.wr-gallery .wr-card-name {
+  font-size: 0.82rem;
+}
+
+.wr-gallery .wr-card-desc {
+  font-size: 0.58rem;
+}
+
+.wr-gallery-req {
+  display: grid;
+  grid-template-columns: repeat(3, 280px);
+  gap: 22px 24px;
+}
+
+.wr-gallery-status {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  margin-top: 28px;
 }
 
 @media (max-width: 1100px) {

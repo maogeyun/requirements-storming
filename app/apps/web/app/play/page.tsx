@@ -1267,7 +1267,7 @@ export default function PlayShellPage() {
               )}
             </button>
             <WarRoomStatusChip
-              kind="debt"
+              kind="public-debt"
               count={state.publicDebt}
               label="公共债"
             />

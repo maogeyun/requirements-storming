@@ -55,26 +55,26 @@ export const CARD_FACE_SHORT_DESC_MAX = 14;
 export const CARD_FACE_STATUS_SHORT_DESC_MAX = 8;
 
 export const CARD_FACE_VISUAL_LOCKS = {
-  faceFill: "#E8E4D9",
-  title: "#2C3036",
+  faceFill: "#F7F4EB",
+  title: "#14161F",
   shortDesc: {
-    color: "#2C3036",
-    opacity: 0.7,
-    rgba: "rgba(44,48,54,0.7)",
-    approxHex: "#646666",
+    color: "#14161F",
+    opacity: 0.72,
+    rgba: "rgba(20,22,31,0.72)",
+    approxHex: "#5A5C64",
   },
-  id: "#9A9488",
+  id: "#5E6472",
   back: {
-    base: "#2C3036",
-    sheen: "#3E444C",
+    base: "#131826",
+    sheen: "#C8FF00",
   },
   rarityGems: {
-    N: { fill: "#9A9488" },
-    R: { fill: "#E8E4D9", stroke: "#2C3036", strokeWidthPx: 1.5 },
-    E: { fill: "#E85D04" },
+    N: { fill: "#9AA0AE" },
+    R: { fill: "transparent", stroke: "#FFFFFF", strokeWidthPx: 2 },
+    E: { fill: "#FF6B00" },
   },
   actionYellow: {
-    hex: "#F5C518",
+    hex: "#C8FF00",
     usage: "selection-stroke-only",
     bannedOnFaceArt: true,
   },

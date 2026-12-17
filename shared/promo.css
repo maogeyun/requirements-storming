@@ -106,6 +106,7 @@
 .page-promo .promo-hero-copy {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   min-width: 0;
 }
 
@@ -138,13 +139,36 @@
   line-height: 26px;
 }
 
+.page-promo .promo-hero-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page-promo .promo-hero-pills li {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 4px 10px;
+  background: #1B2236;
+  border: 1px solid #4A5578;
+  color: #F7F4EB;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
 .page-promo .promo-hero-ctas {
   display: flex;
   flex-wrap: wrap;
   align-items: stretch;
   gap: 16px;
-  margin-top: auto;
-  padding-top: 24px;
+  margin-top: 20px;
+  padding-top: 0;
 }
 
 .page-promo .promo-cta-steam {
@@ -315,9 +339,10 @@
 
 .page-promo .promo-shot-grid {
   display: grid;
-  grid-template-columns: minmax(0, 58%) minmax(0, 42%);
+  grid-template-columns: 1fr 1fr;
   gap: 24px;
   margin-top: 28px;
+  align-items: stretch;
 }
 
 .page-promo .promo-shot {
@@ -328,6 +353,9 @@
   border: 3px solid #14161F;
   box-shadow: 5px 6px 0 rgba(11, 14, 23, 0.88);
   color: #F7F4EB;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .page-promo .promo-shot-badge {
@@ -335,13 +363,19 @@
   top: -10px;
   right: 12px;
   z-index: 2;
-  padding: 4px 10px;
+  padding: 4px;
   background: repeating-linear-gradient(45deg, #FF3B30 0 8px, #14161F 8px 16px);
   color: #F7F4EB;
   font-weight: 800;
   font-size: 12px;
   line-height: 16px;
   border: 2px solid #14161F;
+}
+
+.page-promo .promo-shot-badge > span {
+  display: inline-block;
+  background: #14161F;
+  padding: 2px 8px;
 }
 
 .page-promo .promo-shot-frame {
@@ -364,6 +398,7 @@
   color: rgba(247, 244, 235, 0.82);
   font-size: 13px;
   line-height: 20px;
+  min-height: 40px;
 }
 
 .page-promo .promo-tilt-a { transform: rotate(-1deg); }
@@ -475,6 +510,12 @@
   color: #F7F4EB;
   font-weight: 900;
   letter-spacing: 0.04em;
+}
+
+.page-promo .promo-extra-head > span {
+  display: inline-block;
+  background: #14161F;
+  padding: 2px 8px;
 }
 
 .page-promo .promo-extra-card h2 {

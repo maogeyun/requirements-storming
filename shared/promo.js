@@ -176,10 +176,46 @@
     if (!reduce) receipt.classList.add('is-hit');
   }
 
+  var legendSlot = document.getElementById('legendSlot');
+  var legendCard = document.getElementById('legendCard');
+  var legendDismiss = document.getElementById('legendDismiss');
+  var legendUnlocked = false;
+
+  function unlockLegend() {
+    if (legendUnlocked) return;
+    legendUnlocked = true;
+    combo.hidden = false;
+    if (legendSlot) legendSlot.hidden = false;
+    live.textContent = '4/4 连击解锁隐藏传说卡：X-99 需求冻结令';
+  }
+
   function maybeCombo() {
-    if (Object.keys(seen).length >= 4) {
-      combo.hidden = false;
-    }
+    if (Object.keys(seen).length >= 4) unlockLegend();
+  }
+
+  if (legendCard) {
+    legendCard.addEventListener('click', function () {
+      var stamp = legendCard.querySelector('.stamp');
+      legendCard.classList.add('is-selected');
+      legendCard.setAttribute('aria-pressed', 'true');
+      if (stamp) {
+        stamp.classList.remove('is-out');
+        void stamp.offsetWidth;
+        stamp.classList.add('is-on');
+      }
+      live.textContent = '已盖章：梦里什么都有';
+    });
+  }
+  if (legendDismiss) {
+    legendDismiss.addEventListener('click', function () {
+      if (legendSlot) legendSlot.hidden = true;
+      if (legendCard) {
+        legendCard.classList.remove('is-selected');
+        legendCard.setAttribute('aria-pressed', 'false');
+        var stamp = legendCard.querySelector('.stamp');
+        if (stamp) stamp.classList.remove('is-on', 'is-out');
+      }
+    });
   }
 
   function clearStamps(prev) {
@@ -388,41 +424,148 @@
   }
   if (navSteam) navSteam.addEventListener('click', goSteamSoon);
 
-  // ── Boss easter egg ──
+  // ── Easter ① Boss P0 popup + ③ Boss Mode ──
   var bolt = document.getElementById('brandBolt');
+  var hazardTape = document.getElementById('hazardTape');
   var boss = document.getElementById('bossPopup');
-  var boltClicks = 0;
-  var boltTimer = null;
+  var bossPanel = boss ? boss.querySelector('.promo-boss-panel') : null;
+  var bossSeal = document.getElementById('bossSeal');
+  var bossAccept = document.getElementById('bossAccept');
+  var bossCounter = document.getElementById('bossCounter');
+  var bossMode = document.getElementById('bossMode');
+  var bossModeBtn = document.getElementById('bossModeBtn');
+  var bossModeExit = document.getElementById('bossModeExit');
+  var footerBrand = document.getElementById('footerBrand');
+  var tripleClicks = 0;
+  var tripleTimer = null;
+  var bossBusy = false;
+  var bossCloseTimer = null;
+
+  function resetBossUi() {
+    if (!bossPanel || !bossSeal) return;
+    bossPanel.classList.remove('is-shake');
+    bossSeal.hidden = true;
+    bossSeal.className = 'promo-boss-seal';
+    bossSeal.textContent = '';
+    bossSeal.setAttribute('aria-hidden', 'true');
+    if (bossAccept) bossAccept.disabled = false;
+    if (bossCounter) bossCounter.disabled = false;
+    bossBusy = false;
+  }
 
   function closeBoss() {
+    if (!boss) return;
+    clearTimeout(bossCloseTimer);
     boss.hidden = true;
     document.body.style.overflow = '';
+    resetBossUi();
   }
 
   function openBoss() {
+    if (!boss) return;
+    if (bossMode && !bossMode.hidden) return;
+    resetBossUi();
     boss.hidden = false;
     document.body.style.overflow = 'hidden';
   }
 
-  bolt.addEventListener('click', function (e) {
-    e.preventDefault();
-    e.stopPropagation();
-    boltClicks += 1;
-    clearTimeout(boltTimer);
-    boltTimer = setTimeout(function () { boltClicks = 0; }, 900);
-    if (boltClicks >= 3) {
-      boltClicks = 0;
-      openBoss();
+  function closeBossMode() {
+    if (!bossMode) return;
+    bossMode.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  function openBossMode() {
+    if (!bossMode) return;
+    if (boss && !boss.hidden) closeBoss();
+    if (!lightbox.hidden) closeLightbox();
+    if (!drawer.hidden) closeDrawer();
+    bossMode.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function tallyTriple(openFn) {
+    tripleClicks += 1;
+    clearTimeout(tripleTimer);
+    tripleTimer = setTimeout(function () { tripleClicks = 0; }, 900);
+    if (tripleClicks >= 3) {
+      tripleClicks = 0;
+      openFn();
     }
-  });
-  boss.querySelectorAll('[data-boss-close]').forEach(function (el) {
-    el.addEventListener('click', closeBoss);
-  });
+  }
+
+  function resolveBoss(kind) {
+    if (bossBusy || !bossSeal || !bossPanel) return;
+    bossBusy = true;
+    if (bossAccept) bossAccept.disabled = true;
+    if (bossCounter) bossCounter.disabled = true;
+    bossSeal.hidden = false;
+    bossSeal.setAttribute('aria-hidden', 'false');
+    if (kind === 'accept') {
+      bossSeal.className = 'promo-boss-seal is-accept';
+      bossSeal.textContent = '已背锅 · 进度 +0';
+    } else {
+      bossSeal.className = 'promo-boss-seal is-counter';
+      bossSeal.textContent = '反制成功！需求反弹给隔壁组';
+    }
+    if (!reduce) {
+      void bossPanel.offsetWidth;
+      bossPanel.classList.add('is-shake');
+    }
+    // 180ms shake, then briefly hold seal so copy is readable
+    clearTimeout(bossCloseTimer);
+    bossCloseTimer = window.setTimeout(closeBoss, reduce ? 80 : 720);
+  }
+
+  if (bolt) {
+    bolt.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      tallyTriple(openBoss);
+    });
+  }
+  if (hazardTape) {
+    hazardTape.addEventListener('click', function () { tallyTriple(openBoss); });
+    hazardTape.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        tallyTriple(openBoss);
+      }
+    });
+  }
+  if (bossAccept) bossAccept.addEventListener('click', function () { resolveBoss('accept'); });
+  if (bossCounter) bossCounter.addEventListener('click', function () { resolveBoss('counter'); });
+  if (boss) {
+    boss.querySelectorAll('[data-boss-close]').forEach(function (el) {
+      el.addEventListener('click', closeBoss);
+    });
+  }
+
+  if (bossModeBtn) bossModeBtn.addEventListener('click', openBossMode);
+  if (bossModeExit) bossModeExit.addEventListener('click', closeBossMode);
+  if (footerBrand) {
+    footerBrand.addEventListener('dblclick', function (e) {
+      e.preventDefault();
+      openBossMode();
+    });
+  }
 
   document.addEventListener('keydown', function (e) {
-    if (e.key !== 'Escape') return;
-    if (!lightbox.hidden) closeLightbox();
-    if (!boss.hidden) closeBoss();
-    if (!drawer.hidden) closeDrawer();
+    if (e.key === 'Escape') {
+      if (bossMode && !bossMode.hidden) {
+        closeBossMode();
+        return;
+      }
+      if (!lightbox.hidden) closeLightbox();
+      if (boss && !boss.hidden) closeBoss();
+      if (!drawer.hidden) closeDrawer();
+      return;
+    }
+    if ((e.key === 'p' || e.key === 'P') && e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      var tag = (e.target && e.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable)) return;
+      e.preventDefault();
+      openBoss();
+    }
   });
 })();

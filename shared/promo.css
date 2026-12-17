@@ -18,6 +18,12 @@
   overflow: hidden;
   max-width: 100%;
   background: repeating-linear-gradient(45deg, var(--promo-crimson) 0 24px, var(--promo-ink) 24px 48px);
+  cursor: pointer;
+  user-select: none;
+}
+.page-promo .hazard-tape--promo:focus-visible {
+  outline: 3px solid var(--promo-lime);
+  outline-offset: -3px;
 }
 
 .page-promo .hazard-tape--promo .hazard-tape-track {
@@ -440,34 +446,34 @@
   --play-row: calc(148px * 4 + 16px * 3);
 }
 
-.page-promo .promo-hero .play-card {
+.page-promo .promo-hero .play-fan > .play-card {
   opacity: 0;
   transform: translateY(-28px) rotate(-8deg);
   animation: promoDeal 420ms var(--promo-ease) forwards;
 }
 
-.page-promo .promo-hero .play-card:nth-child(1) { animation-delay: 120ms; --deal-rot: -2deg; }
-.page-promo .promo-hero .play-card:nth-child(2) { animation-delay: 180ms; --deal-rot: -1deg; }
-.page-promo .promo-hero .play-card:nth-child(3) { animation-delay: 240ms; --deal-rot: 1deg; }
-.page-promo .promo-hero .play-card:nth-child(4) { animation-delay: 300ms; --deal-rot: 2deg; }
+.page-promo .promo-hero .play-fan > .play-card:nth-child(1) { animation-delay: 120ms; --deal-rot: -2deg; }
+.page-promo .promo-hero .play-fan > .play-card:nth-child(2) { animation-delay: 180ms; --deal-rot: -1deg; }
+.page-promo .promo-hero .play-fan > .play-card:nth-child(3) { animation-delay: 240ms; --deal-rot: 1deg; }
+.page-promo .promo-hero .play-fan > .play-card:nth-child(4) { animation-delay: 300ms; --deal-rot: 2deg; }
 
 @keyframes promoDeal {
   from { opacity: 0; transform: translateY(-28px) rotate(-8deg); }
   to { opacity: 1; transform: rotate(var(--deal-rot, 0deg)); }
 }
 
-.page-promo .promo-hero .play-card.is-dealt {
+.page-promo .promo-hero .play-fan > .play-card.is-dealt {
   opacity: 1 !important;
   animation: none;
 }
 
-.page-promo .promo-hero .play-card.is-dealt:not(.is-selected) {
+.page-promo .promo-hero .play-fan > .play-card.is-dealt:not(.is-selected) {
   transform: rotate(var(--deal-rot, 0deg));
 }
 
-.page-promo .promo-hero .play-card.is-selected,
-.page-promo .play-fan.is-picking .play-card,
-.page-promo .play-fan.is-picking .play-card:not(.is-selected) {
+.page-promo .promo-hero .play-fan > .play-card.is-selected,
+.page-promo .play-fan.is-picking > .play-card,
+.page-promo .play-fan.is-picking > .play-card:not(.is-selected) {
   opacity: 1 !important;
 }
 
@@ -521,6 +527,90 @@
   font-weight: 900;
   text-align: center;
   animation: promoSlamIn 360ms var(--promo-ease);
+}
+
+/* ── Legend card X-99 ── */
+.page-promo .promo-legend {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.page-promo .promo-legend[hidden] {
+  display: none !important;
+}
+
+.page-promo .promo-legend-card {
+  width: 168px;
+  height: auto;
+  min-height: 220px;
+  border: 3px solid #D4A017;
+  box-shadow:
+    0 0 0 3px #FFE566,
+    6px 7px 0 rgba(11, 14, 23, 0.85);
+  background: linear-gradient(165deg, #FFF8DC 0%, #F7F4EB 55%, #FFE9A8 100%);
+  animation: promoSlamIn 420ms var(--promo-ease);
+  transform: rotate(-1deg);
+}
+
+.page-promo .promo-legend-card .card-top {
+  background: linear-gradient(90deg, #8B6914, #D4A017);
+  color: #FFF8DC;
+}
+
+.page-promo .promo-legend-gem {
+  width: 10px;
+  height: 10px;
+  transform: rotate(45deg);
+  border: 1px solid rgba(255, 248, 220, 0.85);
+  background: #FFE566;
+  box-shadow: 0 0 6px #FFE566;
+}
+
+.page-promo .promo-legend-ico {
+  display: block;
+  width: 36px;
+  height: 36px;
+  margin: 10px auto 6px;
+  border: 3px solid var(--promo-ink);
+  background:
+    linear-gradient(#14161F, #14161F) center / 14px 3px no-repeat,
+    linear-gradient(#14161F, #14161F) center / 3px 14px no-repeat,
+    #C8FF00;
+}
+
+.page-promo .promo-legend-card .card-name {
+  color: #6B4F00;
+  font-weight: 900;
+}
+
+.page-promo .promo-legend-card .card-desc {
+  font-size: 12px;
+  line-height: 16px;
+  color: rgba(20, 22, 31, 0.78);
+  padding: 0 8px 10px;
+}
+
+.page-promo .promo-legend-stamp {
+  color: #8B6914;
+  border-color: #D4A017;
+}
+
+.page-promo .promo-legend-dismiss {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 2px solid var(--promo-ink);
+  background: var(--promo-paper);
+  color: var(--promo-ink);
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.page-promo .promo-legend-dismiss:hover {
+  background: var(--promo-lime);
 }
 
 @keyframes promoSlamIn {
@@ -1093,18 +1183,52 @@
   transform: skewX(-8deg);
 }
 
+.page-promo .promo-footer-inner {
+  position: relative;
+}
+
+.page-promo .promo-footer-brand {
+  cursor: default;
+  user-select: none;
+}
+
 .page-promo .promo-footer-brand span { display: inline-block; transform: skewX(8deg); }
 .page-promo .promo-footer-status { margin: 0 0 12px; font-size: 15px; }
 .page-promo .promo-footer-links { display: flex; flex-wrap: wrap; gap: 14px; }
 .page-promo .promo-footer-links a { color: var(--promo-paper); }
 
+.page-promo .promo-boss-mode-btn {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  padding: 2px 6px;
+  border: 1px solid rgba(247, 244, 235, 0.18);
+  background: transparent;
+  color: rgba(247, 244, 235, 0.28);
+  font-size: 11px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+}
+
+.page-promo .promo-boss-mode-btn:hover,
+.page-promo .promo-boss-mode-btn:focus-visible {
+  color: rgba(247, 244, 235, 0.72);
+  border-color: rgba(247, 244, 235, 0.4);
+  outline: none;
+}
+
 /* ── Overlays ── */
 .page-promo .promo-lightbox[hidden],
 .page-promo .promo-boss[hidden],
+.page-promo .promo-boss-mode[hidden],
 .page-promo .promo-drawer[hidden],
 .page-promo .promo-toast[hidden],
 .page-promo .war-combo[hidden],
-.page-promo .promo-hotspot-tip[hidden] {
+.page-promo .promo-hotspot-tip[hidden],
+.page-promo .promo-boss-seal[hidden] {
   display: none !important;
 }
 
@@ -1147,8 +1271,7 @@
   border: 3px solid var(--promo-ink);
 }
 
-.page-promo .promo-lightbox-close,
-.page-promo .promo-boss-close {
+.page-promo .promo-lightbox-close {
   margin-top: 12px;
   min-height: 44px;
   padding: 8px 14px;
@@ -1161,25 +1284,236 @@
 }
 
 .page-promo .promo-boss-panel {
-  max-width: 460px;
+  max-width: 480px;
+  width: 100%;
+  background: #FF8A3D;
+  color: var(--promo-ink);
+  transform: rotate(-2.5deg);
+  border: 4px solid var(--promo-ink);
+  box-shadow: 10px 12px 0 var(--promo-ink);
+  padding: 22px 20px 20px;
+  overflow: visible;
+}
+
+.page-promo .promo-boss-panel.is-shake {
+  animation: promoBossShake 180ms ease-out;
+}
+
+@keyframes promoBossShake {
+  0%, 100% { transform: rotate(-2.5deg) translateX(0); }
+  25% { transform: rotate(-2.5deg) translateX(-4px); }
+  75% { transform: rotate(-2.5deg) translateX(4px); }
+}
+
+.page-promo .promo-boss-x {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 36px;
+  height: 36px;
+  border: 2px solid var(--promo-ink);
   background: var(--promo-paper);
   color: var(--promo-ink);
-  transform: skewX(-2deg);
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  font-family: inherit;
 }
 
 .page-promo .promo-boss-tag {
   display: inline-block;
-  margin: 0 0 12px;
-  padding: 4px;
+  margin: 0 0 14px;
+  padding: 5px 8px;
   background: repeating-linear-gradient(45deg, var(--promo-crimson) 0 10px, var(--promo-ink) 10px 20px);
   color: var(--promo-paper);
-  font-weight: 800;
+  font-weight: 900;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  border: 2px solid var(--promo-ink);
 }
 
 .page-promo .promo-boss-panel h2 {
-  margin: 0 0 10px;
-  font-size: 28px;
-  line-height: 36px;
+  margin: 0 0 12px;
+  font-size: 26px;
+  line-height: 34px;
+  font-weight: 900;
+  max-width: calc(100% - 40px);
+}
+
+.page-promo .promo-boss-quote {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  background: rgba(20, 22, 31, 0.92);
+  color: var(--promo-paper);
+  border: 3px solid var(--promo-ink);
+  font-size: 15px;
+  line-height: 24px;
+  font-weight: 700;
+}
+
+.page-promo .promo-boss-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.page-promo .promo-boss-btn {
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 3px solid var(--promo-ink);
+  font-weight: 900;
+  font-size: 15px;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  box-shadow: 3px 3px 0 var(--promo-ink);
+}
+
+.page-promo .promo-boss-btn--accept {
+  background: var(--promo-paper);
+  color: var(--promo-ink);
+}
+
+.page-promo .promo-boss-btn--counter {
+  background: var(--promo-lime);
+  color: var(--promo-ink);
+}
+
+.page-promo .promo-boss-btn:hover {
+  transform: translateY(-1px);
+}
+
+.page-promo .promo-boss-seal {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  z-index: 2;
+  transform: translate(-50%, -50%) rotate(-12deg);
+  min-width: 180px;
+  padding: 14px 18px;
+  border: 4px solid currentColor;
+  border-radius: 6px;
+  font-size: 18px;
+  font-weight: 900;
+  text-align: center;
+  line-height: 24px;
+  background: rgba(247, 244, 235, 0.92);
+  pointer-events: none;
+  animation: promoSlamIn 280ms var(--promo-ease);
+}
+
+.page-promo .promo-boss-seal.is-accept {
+  color: var(--promo-crimson);
+  box-shadow: 0 0 0 3px rgba(255, 59, 48, 0.35);
+}
+
+.page-promo .promo-boss-seal.is-counter {
+  color: #5a7a00;
+  border-color: var(--promo-lime);
+  background: rgba(200, 255, 0, 0.92);
+  box-shadow: 0 0 0 3px rgba(200, 255, 0, 0.45);
+}
+
+/* ── Boss Mode (fake spreadsheet) ── */
+.page-promo .promo-boss-mode {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  background: #f3f3f3;
+  color: #1a1a1a;
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.page-promo .promo-boss-mode-chrome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  background: #e8e8e8;
+  border-bottom: 1px solid #cfcfcf;
+}
+
+.page-promo .promo-boss-mode-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+  font-size: 12px;
+}
+
+.page-promo .promo-boss-mode-tabs span {
+  padding: 6px 10px;
+  background: #ddd;
+  border: 1px solid #bbb;
+  border-bottom: 0;
+  color: #555;
+  white-space: nowrap;
+  max-width: min(520px, 70vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.page-promo .promo-boss-mode-tabs span.is-active {
+  background: #fff;
+  color: #111;
+  font-weight: 700;
+}
+
+.page-promo .promo-boss-mode-exit {
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 2px solid #111;
+  background: #111;
+  color: #fff;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.page-promo .promo-boss-mode-exit:hover {
+  background: #333;
+}
+
+.page-promo .promo-boss-mode-sheet {
+  flex: 1;
+  overflow: auto;
+  padding: 16px 18px 28px;
+  background: #fff;
+}
+
+.page-promo .promo-boss-mode-sheet table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.page-promo .promo-boss-mode-sheet th,
+.page-promo .promo-boss-mode-sheet td {
+  border: 1px solid #c8c8c8;
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.page-promo .promo-boss-mode-sheet th {
+  background: #f0f0f0;
+  font-weight: 700;
+}
+
+.page-promo .promo-boss-mode-sheet tbody tr:nth-child(even) td {
+  background: #fafafa;
+}
+
+.page-promo .promo-boss-mode-footnote {
+  margin: 14px 0 0;
+  color: #777;
+  font-size: 12px;
 }
 
 .page-promo .promo-toast {
@@ -1243,6 +1577,17 @@
     opacity: 1;
     animation: none;
   }
+  .page-promo .promo-boss-mode-btn {
+    position: static;
+    margin-top: 14px;
+    display: inline-block;
+  }
+  .page-promo .promo-boss-panel {
+    transform: none;
+  }
+  .page-promo .promo-boss-panel.is-shake {
+    animation-name: promoHit;
+  }
 }
 
 @media (max-width: 640px) {
@@ -1293,11 +1638,15 @@
   .page-promo .war-combo,
   .page-promo .war-receipt.is-hit,
   .page-promo .promo-extra-card.is-stamp,
-  .page-promo .promo-nav.is-past-hero .promo-nav-steam {
+  .page-promo .promo-nav.is-past-hero .promo-nav-steam,
+  .page-promo .promo-legend-card,
+  .page-promo .promo-boss-panel.is-shake,
+  .page-promo .promo-boss-seal {
     animation: none !important;
   }
   .page-promo .hero-wordmark-blade { clip-path: none; }
   .page-promo .promo-hero .play-card { opacity: 1; transform: none; }
+  .page-promo .promo-boss-panel { transform: none; }
   .page-promo .promo-reveal {
     opacity: 1;
     transform: none;

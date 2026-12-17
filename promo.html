@@ -8,12 +8,12 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="shared/ui.css?v=warroom-v2.6">
-<link rel="stylesheet" href="shared/promo.css?v=promo-v2.3">
+<link rel="stylesheet" href="shared/promo.css?v=promo-v2.4">
 </head>
 <body class="page-promo">
 
-<div class="hazard-tape hazard-tape--promo" aria-hidden="true">
-  <div class="hazard-tape-track">
+<div class="hazard-tape hazard-tape--promo" id="hazardTape" role="button" tabindex="0" aria-label="警戒跑马灯彩蛋：连点 3 次触发老板加塞" title="连点 3 次试试？">
+  <div class="hazard-tape-track" aria-hidden="true">
     <div class="hazard-tape-copy">
       <span>P0 事故 · 加急</span><span>需求又改了</span><span>工时告急</span><span>STEAM 商店页筹备中</span>
       <span>P0 事故 · 加急</span><span>需求又改了</span><span>工时告急</span><span>STEAM 商店页筹备中</span>
@@ -148,7 +148,7 @@
       <p class="visually-hidden" id="stampLive" aria-live="polite"></p>
 
       <aside class="war-receipt" id="warReceipt" aria-label="P0 战情回执单（研发预览）">
-        <div class="war-combo" id="warCombo" hidden>4/4 连击达成 · 已摸透一回合需求风暴！</div>
+        <div class="war-combo" id="warCombo" hidden>4/4 连击达成 · 已摸透一回合需求风暴！ · 解锁隐藏传说卡</div>
         <div class="war-receipt-top">
           <div class="war-receipt-brand">
             <span class="war-receipt-chip">战情回执 · SPRINT 01</span>
@@ -177,6 +177,16 @@
             <span>冲刺 160</span>
             <span>上线 200</span>
           </div>
+        </div>
+        <div class="promo-legend" id="legendSlot" hidden>
+          <button class="play-card promo-legend-card" type="button" id="legendCard" data-id="X-99" data-name="需求冻结令" data-stamp="梦里什么都有" aria-pressed="false">
+            <span class="card-top"><span>X-99</span><span class="promo-legend-gem" aria-hidden="true"></span></span>
+            <span class="card-ico promo-legend-ico" aria-hidden="true"></span>
+            <span class="card-name">需求冻结令</span>
+            <span class="card-desc">0h · 「全场停止改需求 1 回合，仅存于传说中」</span>
+            <span class="stamp promo-legend-stamp" aria-hidden="true">梦里什么都有</span>
+          </button>
+          <button class="promo-legend-dismiss" type="button" id="legendDismiss">收起传说卡</button>
         </div>
       </aside>
     </div>
@@ -340,15 +350,16 @@
   </section>
 </main>
 
-<footer class="promo-footer">
+<footer class="promo-footer" id="promoFooter">
   <div class="promo-footer-inner">
-    <p class="promo-footer-brand"><span>需求风暴</span></p>
+    <p class="promo-footer-brand" id="footerBrand" title="双击试试？"><span>需求风暴</span></p>
     <p class="promo-footer-status">当前状态：研发阶段（WIP） · Steam 敬请期待</p>
     <nav class="promo-footer-links" aria-label="同仓页面">
       <a href="./index.html">官网首页</a>
       <a href="./需求风暴规则.html">规则手册</a>
       <a href="./requirement-storm-dashboard.html">卡牌管理</a>
     </nav>
+    <button class="promo-boss-mode-btn" type="button" id="bossModeBtn" title="老板来了？点我伪装">老板来了 · 摸鱼掩护</button>
   </div>
 </footer>
 
@@ -361,17 +372,78 @@
 </div>
 
 <div class="promo-boss" id="bossPopup" hidden>
-  <button class="promo-boss-scrim" type="button" data-boss-close aria-label="关闭号外"></button>
+  <button class="promo-boss-scrim" type="button" data-boss-close aria-label="关闭弹窗"></button>
   <div class="promo-boss-panel" role="dialog" aria-modal="true" aria-labelledby="bossTitle">
-    <p class="promo-boss-tag"><span>P0 突发加塞</span></p>
-    <h2 id="bossTitle">老板突发加塞 P0 号外</h2>
-    <p>「这个需求今天上线。」—— 别慌，点卡试一回合，先把工时抢回来。</p>
-    <button class="promo-boss-close" type="button" data-boss-close>知道了 · 继续摸鱼</button>
+    <button class="promo-boss-x" type="button" data-boss-close aria-label="关闭">×</button>
+    <p class="promo-boss-tag"><span>P0 · 强制加塞</span></p>
+    <h2 id="bossTitle">老板刚刚在群里 @了所有人</h2>
+    <p class="promo-boss-quote">「这个需求很简单，下班前顺手改一下吧，不占工时。」</p>
+    <div class="promo-boss-actions">
+      <button class="promo-boss-btn promo-boss-btn--accept" type="button" id="bossAccept">硬着头皮接了（-40h）</button>
+      <button class="promo-boss-btn promo-boss-btn--counter" type="button" id="bossCounter">打出 [C-14 背刺反制]</button>
+    </div>
+    <div class="promo-boss-seal" id="bossSeal" hidden aria-hidden="true"></div>
+  </div>
+</div>
+
+<div class="promo-boss-mode" id="bossMode" hidden>
+  <div class="promo-boss-mode-chrome">
+    <div class="promo-boss-mode-tabs" aria-hidden="true">
+      <span class="is-active">2026_Q4_核心指标复盘_终版_v12_真的不改了.xlsx</span>
+      <span>Sheet1</span>
+      <span>备份_别动</span>
+    </div>
+    <button class="promo-boss-mode-exit" type="button" id="bossModeExit">老板走了 · 切回牌桌</button>
+  </div>
+  <div class="promo-boss-mode-sheet" role="dialog" aria-modal="true" aria-label="摸鱼伪装表格">
+    <table>
+      <thead>
+        <tr>
+          <th>指标</th>
+          <th>本季目标</th>
+          <th>实际</th>
+          <th>备注（老板可见）</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>需求变更次数</td>
+          <td>≤ 3</td>
+          <td>47</td>
+          <td>「都属于敏捷迭代」</td>
+        </tr>
+        <tr>
+          <td>加班时长</td>
+          <td>0h</td>
+          <td>「自愿学习」</td>
+          <td>已计入成长</td>
+        </tr>
+        <tr>
+          <td>P0 事故</td>
+          <td>0</td>
+          <td>2（复盘中）</td>
+          <td>与业务强相关，属正向</td>
+        </tr>
+        <tr>
+          <td>摸鱼指数</td>
+          <td>—</td>
+          <td>正在复盘…</td>
+          <td>请老板先看上一行</td>
+        </tr>
+        <tr>
+          <td>下季承诺</td>
+          <td>再也不改需求</td>
+          <td>已写进 OKR</td>
+          <td>v13 待评审</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="promo-boss-mode-footnote">最后修改：刚刚 · 作者：勤奋的同事 · 状态：只读（骗你的）</p>
   </div>
 </div>
 
 <div class="promo-toast" id="promoToast" hidden role="status" aria-live="polite"></div>
 
-<script src="shared/promo.js?v=promo-v2.3"></script>
+<script src="shared/promo.js?v=promo-v2.4"></script>
 </body>
 </html>

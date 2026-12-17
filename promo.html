@@ -8,39 +8,70 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="shared/ui.css?v=warroom-v2.6">
-<link rel="stylesheet" href="shared/promo.css?v=promo-v1.1">
+<link rel="stylesheet" href="shared/promo.css?v=promo-v2.1">
 </head>
 <body class="page-promo">
 
-<div class="hazard-tape hazard-tape--left" aria-hidden="true">
+<div class="hazard-tape hazard-tape--promo" aria-hidden="true">
   <div class="hazard-tape-track">
     <div class="hazard-tape-copy">
-      <span>P0 事故 · 加急</span><span>P0 事故 · 加急</span><span>P0 事故 · 加急</span><span>P0 事故 · 加急</span>
-      <span>P0 事故 · 加急</span><span>P0 事故 · 加急</span><span>P0 事故 · 加急</span><span>P0 事故 · 加急</span>
+      <span>P0 事故 · 加急</span><span>需求又改了</span><span>工时告急</span><span>STEAM 商店页筹备中</span>
+      <span>P0 事故 · 加急</span><span>需求又改了</span><span>工时告急</span><span>STEAM 商店页筹备中</span>
     </div>
     <div class="hazard-tape-copy">
-      <span>P0 事故 · 加急</span><span>P0 事故 · 加急</span><span>P0 事故 · 加急</span><span>P0 事故 · 加急</span>
-      <span>P0 事故 · 加急</span><span>P0 事故 · 加急</span><span>P0 事故 · 加急</span><span>P0 事故 · 加急</span>
+      <span>P0 事故 · 加急</span><span>需求又改了</span><span>工时告急</span><span>STEAM 商店页筹备中</span>
+      <span>P0 事故 · 加急</span><span>需求又改了</span><span>工时告急</span><span>STEAM 商店页筹备中</span>
     </div>
   </div>
 </div>
 
-<header class="promo-nav">
-  <div class="promo-nav-left">
-    <a class="promo-brand" href="./index.html">
-      <span class="promo-brand-mark"><span>需求风暴</span></span>
-      <span class="bolt" aria-hidden="true"></span>
-    </a>
-    <p class="promo-nav-capsule">研发中 · Steam 敬请期待</p>
+<header class="promo-nav" id="promoNav">
+  <div class="promo-nav-bar">
+    <div class="promo-nav-left">
+      <div class="promo-brand-wrap">
+        <a class="promo-brand" href="./index.html">
+          <span class="promo-brand-mark"><span>需求风暴</span></span>
+        </a>
+        <button class="bolt promo-bolt" type="button" id="brandBolt" aria-label="品牌闪电彩蛋"></button>
+      </div>
+      <p class="promo-nav-wip" role="status"><span class="promo-nav-pulse" aria-hidden="true"></span>研发中 · WIP</p>
+    </div>
+
+    <nav class="promo-nav-anchors" id="promoAnchors" aria-label="页面章节">
+      <a href="#hero" data-spy="hero">00 试出一牌</a>
+      <a href="#gameplay" data-spy="gameplay">01 核心博弈</a>
+      <a href="#screenshots" data-spy="screenshots">02 实机牌桌</a>
+      <a href="#roadmap" data-spy="roadmap">03 研发战情</a>
+    </nav>
+
+    <div class="promo-nav-right">
+      <a class="promo-nav-link" href="./index.html">官网首页</a>
+      <a class="promo-nav-link" href="./需求风暴规则.html">规则手册</a>
+      <a class="promo-nav-steam" id="navSteamCta" href="#steam-soon">Steam 敬请期待</a>
+      <button class="promo-menu-btn" type="button" id="menuToggle" aria-expanded="false" aria-controls="promoDrawer">菜单 ☰</button>
+    </div>
   </div>
-  <nav class="promo-nav-links" aria-label="官网入口">
-    <a href="./index.html">官网首页</a>
-    <a href="./需求风暴规则.html">规则手册</a>
-  </nav>
+  <div class="promo-scroll-progress" aria-hidden="true"><span id="scrollProgressFill"></span></div>
 </header>
 
+<div class="promo-drawer" id="promoDrawer" hidden>
+  <div class="promo-drawer-panel" role="dialog" aria-label="战术菜单">
+    <p class="promo-drawer-title">War-Room 战术菜单</p>
+    <nav class="promo-drawer-links" aria-label="移动端章节">
+      <a href="#hero" data-spy="hero">00 试出一牌</a>
+      <a href="#gameplay" data-spy="gameplay">01 核心博弈</a>
+      <a href="#screenshots" data-spy="screenshots">02 实机牌桌</a>
+      <a href="#roadmap" data-spy="roadmap">03 研发战情</a>
+      <a href="#steam-soon">Steam 敬请期待</a>
+      <a href="./index.html">官网首页</a>
+      <a href="./需求风暴规则.html">规则手册</a>
+    </nav>
+    <button class="promo-drawer-close" type="button" id="menuClose">关闭菜单</button>
+  </div>
+</div>
+
 <main>
-  <section class="promo-hero" aria-label="首屏号外">
+  <section class="promo-hero" id="hero" aria-label="首屏号外">
     <div class="promo-hero-copy">
       <h1 class="hero-wordmark">
         <svg class="hero-wordmark-svg" role="img" aria-label="需求风暴" viewBox="0 0 435 92" xmlns="http://www.w3.org/2000/svg">
@@ -63,7 +94,7 @@
       <ul class="promo-hero-pills" aria-label="战情要点">
         <li>3–4 人半合作</li>
         <li>48+1 职场策略卡</li>
-        <li>单局 45–90 分钟</li>
+        <li>45–90 分钟一局</li>
       </ul>
       <div class="promo-hero-ctas">
         <a class="promo-cta-steam" href="#steam-soon">
@@ -82,41 +113,42 @@
     <div class="play-zone">
       <p class="play-hint">点一张牌，看看会发生什么</p>
       <div class="play-fan" id="playFan">
-        <button class="play-card" type="button" data-id="S-01" data-name="写代码" data-stamp="需求 +6" data-rarity="N">
+        <button class="play-card" type="button" data-id="S-01" data-name="写代码" data-stamp="已合入" data-rarity="N">
           <span class="card-top"><span>S-01</span><span class="gem" aria-hidden="true"></span></span>
           <span class="card-ico ico-code" aria-hidden="true"></span>
           <span class="card-name">写代码</span>
           <span class="card-desc">需求+6</span>
           <span class="card-hours">16h</span>
-          <span class="stamp" aria-hidden="true">需求 +6</span>
+          <span class="stamp" aria-hidden="true">已合入</span>
         </button>
-        <button class="play-card" type="button" data-id="B-02" data-name="咖啡续命" data-stamp="+8h" data-rarity="N">
+        <button class="play-card" type="button" data-id="B-02" data-name="咖啡续命" data-stamp="续命 +8h" data-rarity="N">
           <span class="card-top"><span>B-02</span><span class="gem" aria-hidden="true"></span></span>
           <span class="card-ico ico-coffee" aria-hidden="true"></span>
           <span class="card-name">咖啡续命</span>
           <span class="card-desc">本回合立即+8h</span>
           <span class="card-hours">0h</span>
-          <span class="stamp" aria-hidden="true">+8h</span>
+          <span class="stamp" aria-hidden="true">续命 +8h</span>
         </button>
-        <button class="play-card" type="button" data-id="C-14" data-name="背刺反制" data-stamp="反制成功" data-rarity="R">
+        <button class="play-card" type="button" data-id="C-14" data-name="背刺反制" data-stamp="反制生效" data-rarity="R">
           <span class="card-top"><span>C-14</span><span class="gem" aria-hidden="true"></span></span>
           <span class="card-ico ico-counter" aria-hidden="true"></span>
           <span class="card-name">背刺反制</span>
           <span class="card-desc">抵消一次针对你的互动</span>
           <span class="card-hours">0h</span>
-          <span class="stamp" aria-hidden="true">反制成功</span>
+          <span class="stamp" aria-hidden="true">反制生效</span>
         </button>
-        <button class="play-card" type="button" data-id="E-03" data-name="老板加塞" data-stamp="加急">
+        <button class="play-card" type="button" data-id="E-03" data-name="老板加塞" data-stamp="P0 加塞!">
           <span class="card-top"><span>E-03</span></span>
           <span class="card-ico ico-rush" aria-hidden="true"></span>
           <span class="card-name">老板加塞</span>
           <span class="card-desc">临时轨20，先完成+3</span>
-          <span class="stamp" aria-hidden="true">加急</span>
+          <span class="stamp" aria-hidden="true">P0 加塞!</span>
         </button>
       </div>
       <p class="visually-hidden" id="stampLive" aria-live="polite"></p>
 
       <aside class="war-receipt" id="warReceipt" aria-label="P0 战情回执单（研发预览）">
+        <div class="war-combo" id="warCombo" hidden>4/4 连击达成 · 已摸透一回合需求风暴！</div>
         <div class="war-receipt-top">
           <div class="war-receipt-brand">
             <span class="war-receipt-chip">战情回执 · SPRINT 01</span>
@@ -150,55 +182,118 @@
     </div>
   </section>
 
-  <section class="promo-section" id="highlights">
+  <section class="promo-section promo-reveal" id="gameplay">
     <header class="promo-section-head">
-      <p class="promo-kicker promo-kicker-lime"><span>01 / 核心玩法与开发中实机</span></p>
+      <p class="promo-kicker promo-kicker-lime"><span>01 / 核心博弈</span></p>
       <p class="promo-section-sub">3–4 人 · 45–90 分钟 · 半合作竞技</p>
     </header>
     <div class="promo-highlight-grid">
-      <article class="promo-highlight-card promo-tilt promo-tilt-a">
-        <h2>48+1 张职场策略卡</h2>
-        <p>涵盖技能、加成、互动甩锅、突发事件与隐藏 OKR，每回合 40h 工时预算精打细算。</p>
+      <article class="promo-flip" tabindex="0" role="button" aria-pressed="false" aria-label="48+1 张职场策略卡，翻面看牌例">
+        <div class="promo-flip-inner">
+          <div class="promo-flip-face promo-flip-front promo-highlight-card">
+            <span class="promo-flip-hint">翻面看牌例 ↻</span>
+            <h2>48+1 张职场策略卡</h2>
+            <p>涵盖技能、加成、互动甩锅、突发事件与隐藏 OKR，每回合 40h 工时预算精打细算。</p>
+          </div>
+          <div class="promo-flip-face promo-flip-back" aria-hidden="true">
+            <p class="promo-flip-back-title">4 类牌色速览</p>
+            <ul class="promo-suit-list">
+              <li><span class="suit suit-blue"></span>技能蓝</li>
+              <li><span class="suit suit-orange"></span>加成橙</li>
+              <li><span class="suit suit-red"></span>互动红</li>
+              <li><span class="suit suit-hazard"></span>事件斜纹</li>
+            </ul>
+            <p class="promo-flip-note">经典组合：写代码 + 咖啡续命，稳推主轨再抢节奏。</p>
+            <span class="promo-flip-back-cta">翻回正面 ↺</span>
+          </div>
+        </div>
       </article>
-      <article class="promo-highlight-card promo-tilt promo-tilt-b">
-        <h2>里程碑暗标博弈</h2>
-        <p>同推 200 公共进度（40/100/160/200），跨线抢优、清公共债与 Bug，合作与互坑一线之间。</p>
+      <article class="promo-flip" tabindex="0" role="button" aria-pressed="false" aria-label="里程碑暗标博弈，翻面看牌例">
+        <div class="promo-flip-inner">
+          <div class="promo-flip-face promo-flip-front promo-highlight-card promo-highlight-card--crimson">
+            <span class="promo-flip-hint">翻面看牌例 ↻</span>
+            <h2>里程碑暗标博弈</h2>
+            <p>同推 200 公共进度（40/100/160/200），跨线抢优、清公共债与 Bug，合作与互坑一线之间。</p>
+          </div>
+          <div class="promo-flip-face promo-flip-back" aria-hidden="true">
+            <p class="promo-flip-back-title">里程碑迷你轨</p>
+            <div class="promo-mini-track" aria-hidden="true">
+              <span>40</span><span>100</span><span>160</span><span>200</span>
+            </div>
+            <ul class="promo-flip-tags">
+              <li>跨线抢优</li>
+              <li>公共债</li>
+              <li>爆雷</li>
+            </ul>
+            <span class="promo-flip-back-cta">翻回正面 ↺</span>
+          </div>
+        </div>
       </article>
-      <article class="promo-highlight-card promo-tilt promo-tilt-c">
-        <h2>轻局快节奏开黑</h2>
-        <p>桌面端即开即玩，适合打工人午休摸鱼或好友联机互坑。</p>
+      <article class="promo-flip" tabindex="0" role="button" aria-pressed="false" aria-label="轻局快节奏开黑，翻面看牌例">
+        <div class="promo-flip-inner">
+          <div class="promo-flip-face promo-flip-front promo-highlight-card promo-highlight-card--orange">
+            <span class="promo-flip-hint">翻面看牌例 ↻</span>
+            <h2>轻局快节奏开黑</h2>
+            <p>桌面端即开即玩，适合打工人午休摸鱼或好友联机互坑。</p>
+          </div>
+          <div class="promo-flip-face promo-flip-back" aria-hidden="true">
+            <p class="promo-flip-back-title">1 局 3 拍节奏</p>
+            <ol class="promo-beat-list">
+              <li><b>选角发牌</b> 2m</li>
+              <li><b>抢工时互坑</b> 40m</li>
+              <li><b>冲线算 MVP</b> 3m</li>
+            </ol>
+            <span class="promo-flip-back-cta">翻回正面 ↺</span>
+          </div>
+        </div>
       </article>
     </div>
+  </section>
+
+  <section class="promo-section promo-reveal" id="screenshots">
+    <header class="promo-section-head">
+      <p class="promo-kicker promo-kicker-lime"><span>02 / 实机牌桌</span></p>
+      <p class="promo-section-sub">开发中实机 · 点击热点查看战情标注</p>
+    </header>
     <div class="promo-shot-grid">
-      <figure class="promo-shot promo-tilt promo-tilt-a">
+      <figure class="promo-shot">
         <span class="promo-shot-badge"><span>开发中实机 · WIP</span></span>
-        <div class="promo-shot-frame">
+        <div class="promo-shot-frame" data-lightbox-src="./shared/assets/promo/table-v2-main.png" data-lightbox-alt="v2.0 战情室主牌桌实机">
           <img src="./shared/assets/promo/table-v2-main.png" alt="v2.0 战情室主牌桌实机 · 物理厚卡与 40/100/160/200 里程碑轨" width="1440" height="900">
+          <button class="promo-hotspot" type="button" style="left:48%;top:22%" data-tip="① 公共里程碑轨" aria-label="热点：公共里程碑轨"><span>1</span></button>
+          <button class="promo-hotspot" type="button" style="left:18%;top:58%" data-tip="② 回合工时预算" aria-label="热点：回合工时预算"><span>2</span></button>
+          <button class="promo-hotspot" type="button" style="left:62%;top:78%" data-tip="③ 手牌区与战情选牌" aria-label="热点：手牌区与战情选牌"><span>3</span></button>
+          <div class="promo-hotspot-tip" hidden></div>
+          <button class="promo-zoom-btn" type="button" data-lightbox-open aria-label="放大查看主牌桌">放大查看 ⤢</button>
         </div>
         <figcaption>v2.0 战情室主牌桌实机 · 物理厚卡与 40/100/160/200 里程碑轨</figcaption>
       </figure>
-      <figure class="promo-shot promo-tilt promo-tilt-b">
+      <figure class="promo-shot">
         <span class="promo-shot-badge"><span>开发中实机 · WIP</span></span>
-        <div class="promo-shot-frame">
+        <div class="promo-shot-frame" data-lightbox-src="./shared/assets/promo/table-v2-overlay.png" data-lightbox-alt="跨线补开强制窗实机">
           <img src="./shared/assets/promo/table-v2-overlay.png" alt="「跨线补开」斜切号外强制窗实机 · 突发事件实时结算" width="1440" height="900">
+          <button class="promo-hotspot" type="button" style="left:50%;top:42%" data-tip="① 斜切强制弹窗" aria-label="热点：斜切强制弹窗"><span>1</span></button>
+          <button class="promo-hotspot" type="button" style="left:78%;top:68%" data-tip="② 突发事件即时结算" aria-label="热点：突发事件即时结算"><span>2</span></button>
+          <div class="promo-hotspot-tip" hidden></div>
+          <button class="promo-zoom-btn" type="button" data-lightbox-open aria-label="放大查看跨线补开">放大查看 ⤢</button>
         </div>
         <figcaption>「跨线补开」斜切号外强制窗实机 · 突发事件实时结算</figcaption>
       </figure>
     </div>
   </section>
 
-  <section class="promo-section" id="roadmap">
+  <section class="promo-section promo-reveal" id="roadmap">
     <header class="promo-section-head">
-      <p class="promo-kicker promo-kicker-orange"><span>02 / 研发战情路线图</span></p>
+      <p class="promo-kicker promo-kicker-orange"><span>03 / 研发战情</span></p>
       <p class="promo-section-sub">公开透明推进，不画假饼</p>
     </header>
-    <div class="promo-road-track" aria-hidden="true">
+    <div class="promo-road-track" id="roadTrack" aria-hidden="true">
       <span class="promo-road-done"></span>
       <span class="promo-road-doing"></span>
       <span class="promo-road-todo"></span>
     </div>
     <div class="promo-road-grid">
-      <article class="promo-ticket promo-tilt promo-tilt-a">
+      <article class="promo-ticket">
         <p class="promo-ticket-badge">已完成</p>
         <ul>
           <li>核心规则引擎与 48+1 职场卡池</li>
@@ -207,7 +302,7 @@
           <li>战情室 v2.0 主牌桌 Phase 1</li>
         </ul>
       </article>
-      <article class="promo-ticket promo-ticket-doing promo-tilt promo-tilt-b">
+      <article class="promo-ticket promo-ticket-doing">
         <p class="promo-ticket-badge">研发中</p>
         <ul>
           <li>全量 48+1 卡面视觉接入</li>
@@ -215,7 +310,7 @@
           <li>Steamworks 联机大厅调优</li>
         </ul>
       </article>
-      <article class="promo-ticket promo-ticket-todo promo-tilt promo-tilt-c">
+      <article class="promo-ticket promo-ticket-todo">
         <p class="promo-ticket-badge">待开放</p>
         <ul>
           <li>小范围内部封测</li>
@@ -225,13 +320,13 @@
     </div>
   </section>
 
-  <section class="promo-section promo-steam-soon" id="steam-soon">
-    <article class="promo-extra-card">
+  <section class="promo-section promo-steam-soon promo-reveal" id="steam-soon">
+    <article class="promo-extra-card" id="steamExtraCard">
       <p class="promo-extra-head"><span>P0 上线预告 · STEAM COMING SOON</span></p>
       <h2>Steam 商店页筹备中，敬请期待上线</h2>
       <p class="promo-extra-copy">当前版本正全力打磨全量 48+1 卡面视觉与 Steamworks 联机体验。商店页开放后将第一时间开启愿望单与首轮封测。</p>
       <div class="promo-extra-actions">
-        <p class="promo-extra-teaser">Steam 敬请期待 · 商店页筹备中</p>
+        <button class="promo-extra-teaser" type="button" id="steamStampBtn">Steam 敬请期待 · 商店页筹备中</button>
         <a class="promo-extra-btn promo-extra-btn-dark" href="./需求风暴规则.html">先读完整规则手册</a>
         <a class="promo-extra-btn promo-extra-btn-paper" href="./requirement-storm-dashboard.html">浏览 48+1 完整牌库</a>
       </div>
@@ -251,147 +346,26 @@
   </div>
 </footer>
 
-<script>
-(function () {
-  var fan = document.getElementById('playFan');
-  var live = document.getElementById('stampLive');
-  var cards = Array.prototype.slice.call(fan.querySelectorAll('.play-card'));
-  var current = null;
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var receipt = document.getElementById('warReceipt');
-  var receiptProgress = document.getElementById('receiptProgress');
-  var receiptHours = document.getElementById('receiptHours');
-  var receiptBadge = document.getElementById('receiptBadge');
-  var receiptTitle = document.getElementById('receiptTitle');
-  var receiptSub = document.getElementById('receiptSub');
-  var receiptFill = document.getElementById('receiptFill');
-  var receiptCaution = document.getElementById('receiptCaution');
-  var RECEIPTS = {
-    default: {
-      progress: '68',
-      hoursHtml: '剩 <b>24h</b>',
-      badge: '待出牌',
-      badgeClass: '',
-      title: '点上方任意一张牌，试一回合真实 Sprint',
-      sub: '每回合 40h 工时预算，一边把需求推到 200，一边抢唯一 MVP。',
-      fill: '34%',
-      caution: false
-    },
-    'S-01': {
-      progress: '74',
-      hoursHtml: '剩 <b>8h</b>',
-      badge: '需求 +6',
-      badgeClass: 'is-cobalt',
-      title: '核心模块落地：需求 68 → 74，工时 24h → 8h',
-      sub: '稳扎稳打推进主轨，距离下一个里程碑还差 26 点。',
-      fill: '37%',
-      caution: false
-    },
-    'B-02': {
-      progress: '68',
-      hoursHtml: '剩 <b>32h</b>',
-      badge: '工时 +8h',
-      badgeClass: 'is-orange',
-      title: '冰美式续命成功：剩余工时 24h → 32h',
-      sub: '0h 消耗白嫖 8 小时额度，这回合还能再打一张大牌。',
-      fill: '34%',
-      caution: false
-    },
-    'C-14': {
-      progress: '68',
-      hoursHtml: '剩 <b>24h</b>',
-      badge: '反制成功',
-      badgeClass: 'is-crimson',
-      title: '当场拦截产品经理甩锅，背刺伤害归零！',
-      sub: '0h 瞬发反制，保住本回合工时和绩效评分。',
-      fill: '34%',
-      caution: false
-    },
-    'E-03': {
-      progress: '68',
-      hoursHtml: '临时轨 <b>+20</b>',
-      badge: 'P0 插队',
-      badgeClass: 'is-crimson',
-      title: '老板临时加塞 20 点紧急轨：先完成额外 +3 分！',
-      sub: '全队工时告急，不接掉绩效，接了冲 MVP。',
-      fill: '34%',
-      caution: true
-    }
-  };
+<div class="promo-lightbox" id="lightbox" hidden>
+  <button class="promo-lightbox-scrim" type="button" data-lightbox-close aria-label="关闭灯箱"></button>
+  <div class="promo-lightbox-panel" role="dialog" aria-modal="true" aria-label="实机放大查看">
+    <img id="lightboxImg" src="" alt="">
+    <button class="promo-lightbox-close" type="button" data-lightbox-close>关闭 ESC</button>
+  </div>
+</div>
 
-  function applyReceipt(key) {
-    var state = RECEIPTS[key] || RECEIPTS.default;
-    receipt.setAttribute('data-state', key);
-    receiptProgress.textContent = state.progress;
-    receiptHours.innerHTML = state.hoursHtml;
-    receiptBadge.textContent = state.badge;
-    receiptBadge.className = 'war-receipt-badge' + (state.badgeClass ? ' ' + state.badgeClass : '');
-    receiptTitle.textContent = state.title;
-    receiptSub.textContent = state.sub;
-    receiptFill.style.width = state.fill;
-    if (state.caution) {
-      receiptCaution.hidden = false;
-      receiptCaution.style.left = state.fill;
-      receiptCaution.style.width = '10%';
-    } else {
-      receiptCaution.hidden = true;
-    }
-  }
+<div class="promo-boss" id="bossPopup" hidden>
+  <button class="promo-boss-scrim" type="button" data-boss-close aria-label="关闭号外"></button>
+  <div class="promo-boss-panel" role="dialog" aria-modal="true" aria-labelledby="bossTitle">
+    <p class="promo-boss-tag"><span>P0 突发加塞</span></p>
+    <h2 id="bossTitle">老板突发加塞 P0 号外</h2>
+    <p>「这个需求今天上线。」—— 别慌，点卡试一回合，先把工时抢回来。</p>
+    <button class="promo-boss-close" type="button" data-boss-close>知道了 · 继续摸鱼</button>
+  </div>
+</div>
 
-  function clearStamps(prev) {
-    cards.forEach(function (c) {
-      c.classList.remove('is-selected', 'is-slam');
-      c.setAttribute('aria-pressed', 'false');
-      var st = c.querySelector('.stamp');
-      st.classList.remove('is-on', 'is-out');
-    });
-    if (prev) {
-      prev.querySelector('.stamp').classList.add('is-out');
-    }
-  }
+<div class="promo-toast" id="promoToast" hidden role="status" aria-live="polite"></div>
 
-  function resetPlay() {
-    var prev = current;
-    clearStamps(prev);
-    current = null;
-    fan.classList.remove('is-picking');
-    applyReceipt('default');
-    live.textContent = '已收回出牌，回执回到待出牌';
-  }
-
-  function slam(card) {
-    if (current === card) {
-      resetPlay();
-      return;
-    }
-    var prev = current;
-    clearStamps(prev);
-    current = card;
-    fan.classList.add('is-picking');
-    card.classList.add('is-selected');
-    card.setAttribute('aria-pressed', 'true');
-    var stamp = card.querySelector('.stamp');
-    void stamp.offsetWidth;
-    stamp.classList.add('is-on');
-    if (!reduce) {
-      card.classList.add('is-slam');
-    }
-    applyReceipt(card.getAttribute('data-id'));
-    live.textContent = '已打出 ' + card.getAttribute('data-name') + '：' + card.getAttribute('data-stamp');
-  }
-
-  cards.forEach(function (card) {
-    card.setAttribute('aria-pressed', 'false');
-    card.addEventListener('click', function () { slam(card); });
-    card.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        slam(card);
-      }
-    });
-  });
-  applyReceipt('default');
-})();
-</script>
+<script src="shared/promo.js?v=promo-v2"></script>
 </body>
 </html>

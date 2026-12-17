@@ -1,0 +1,483 @@
+{
+  "version": "1.2",
+  "formula": "48 face + 1 back",
+  "cards": [
+    {
+      "cardId": "S-01",
+      "group": "action",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "需求+6"
+    },
+    {
+      "cardId": "S-02",
+      "group": "action",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "需求+3，下张技能-4h"
+    },
+    {
+      "cardId": "S-03",
+      "group": "action",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "需求+2，清 1 Bug"
+    },
+    {
+      "cardId": "S-04",
+      "group": "action",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "需求+2，抽 1 张"
+    },
+    {
+      "cardId": "S-05",
+      "group": "action",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "需求+4，生成 1 Bug"
+    },
+    {
+      "cardId": "S-06",
+      "group": "action",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "需求+4，清 2 Bug"
+    },
+    {
+      "cardId": "S-07",
+      "group": "action",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "需求+10"
+    },
+    {
+      "cardId": "S-08",
+      "group": "action",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "需求+2，去 1 负面"
+    },
+    {
+      "cardId": "B-01",
+      "group": "action",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "本回合技能工时-25%"
+    },
+    {
+      "cardId": "B-02",
+      "group": "action",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "本回合立即+8h"
+    },
+    {
+      "cardId": "B-03",
+      "group": "action",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "下张技能工时减半"
+    },
+    {
+      "cardId": "B-04",
+      "group": "action",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "加班上限提至16h"
+    },
+    {
+      "cardId": "B-05",
+      "group": "action",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "本季每张技能+1进度"
+    },
+    {
+      "cardId": "C-01",
+      "group": "action",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "全员各+1，自己+2绩"
+    },
+    {
+      "cardId": "C-02",
+      "group": "action",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "抽 2 张，选 1 张送人"
+    },
+    {
+      "cardId": "C-03",
+      "group": "action",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "全员下回合+4h"
+    },
+    {
+      "cardId": "C-04",
+      "group": "action",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "他人抽 1，自己+1绩"
+    },
+    {
+      "cardId": "C-05",
+      "group": "action",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "看牌顶 3 张，留 1 张"
+    },
+    {
+      "cardId": "C-06",
+      "group": "action",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "复制邻座协作分+1绩"
+    },
+    {
+      "cardId": "C-07",
+      "group": "action",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "与 1 人合并工时"
+    },
+    {
+      "cardId": "C-12",
+      "group": "action",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "转移 1 个人债/Bug"
+    },
+    {
+      "cardId": "C-13",
+      "group": "action",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "蹭协作者份额"
+    },
+    {
+      "cardId": "C-14",
+      "group": "action",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "抵消一次针对你的互动"
+    },
+    {
+      "cardId": "E-01",
+      "group": "event",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "进度-10，全员弃 1"
+    },
+    {
+      "cardId": "E-02",
+      "group": "event",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "翻开者本回合-16h"
+    },
+    {
+      "cardId": "E-03",
+      "group": "event",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "临时轨20，先完成+3"
+    },
+    {
+      "cardId": "E-04",
+      "group": "event",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "全员下回合+8h"
+    },
+    {
+      "cardId": "E-05",
+      "group": "event",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "首个突破绩效翻倍"
+    },
+    {
+      "cardId": "E-06",
+      "group": "event",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "手牌>3 者各弃 1"
+    },
+    {
+      "cardId": "E-07",
+      "group": "event",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "总目标与阈值各-20"
+    },
+    {
+      "cardId": "E-08",
+      "group": "event",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "绩效最低者跳过执行"
+    },
+    {
+      "cardId": "E-09",
+      "group": "event",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "每个 Bug 进度-3"
+    },
+    {
+      "cardId": "R-01",
+      "group": "requirement",
+      "frame": {
+        "width": 280,
+        "height": 224,
+        "milestones": [
+          40,
+          100,
+          160,
+          200
+        ]
+      },
+      "shortDesc": "平衡基准，无额外修正"
+    },
+    {
+      "cardId": "R-02",
+      "group": "requirement",
+      "frame": {
+        "width": 280,
+        "height": 224,
+        "milestones": [
+          40,
+          100,
+          160,
+          200
+        ]
+      },
+      "shortDesc": "技术债-3，做测试多+1"
+    },
+    {
+      "cardId": "R-03",
+      "group": "requirement",
+      "frame": {
+        "width": 280,
+        "height": 224,
+        "milestones": [
+          40,
+          100,
+          160,
+          200
+        ]
+      },
+      "shortDesc": "每季掷骰，进度±6"
+    },
+    {
+      "cardId": "R-04",
+      "group": "requirement",
+      "frame": {
+        "width": 280,
+        "height": 224,
+        "milestones": [
+          40,
+          100,
+          160,
+          200
+        ]
+      },
+      "shortDesc": "R5 未过 M3 全员-3绩"
+    },
+    {
+      "cardId": "R-05",
+      "group": "requirement",
+      "frame": {
+        "width": 280,
+        "height": 224,
+        "milestones": [
+          40,
+          100,
+          160,
+          200
+        ]
+      },
+      "shortDesc": "协作卡+1，单干-1"
+    },
+    {
+      "cardId": "R-06",
+      "group": "requirement",
+      "frame": {
+        "width": 280,
+        "height": 224,
+        "milestones": [
+          40,
+          100,
+          160,
+          200
+        ]
+      },
+      "shortDesc": "开局3公共债，清Bug消债"
+    },
+    {
+      "cardId": "O-01",
+      "group": "okr",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "独揽 2 次突破"
+    },
+    {
+      "cardId": "O-02",
+      "group": "okr",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "累计清 ≥5 个 Bug"
+    },
+    {
+      "cardId": "O-03",
+      "group": "okr",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "曾垫底却夺 MVP"
+    },
+    {
+      "cardId": "O-04",
+      "group": "okr",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "终局零债且突破≥2"
+    },
+    {
+      "cardId": "O-05",
+      "group": "okr",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "打出≥4 张协作卡"
+    },
+    {
+      "cardId": "O-06",
+      "group": "okr",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": "零加班且突破≥3"
+    },
+    {
+      "cardId": "Bug",
+      "group": "status",
+      "frame": {
+        "width": 88,
+        "height": 88
+      },
+      "shortDesc": "技能进度-1"
+    },
+    {
+      "cardId": "个人债",
+      "group": "status",
+      "frame": {
+        "width": 88,
+        "height": 88
+      },
+      "shortDesc": "季末-2，可甩锅"
+    },
+    {
+      "cardId": "公共债",
+      "group": "status",
+      "frame": {
+        "width": 88,
+        "height": 88
+      },
+      "shortDesc": "季末-2，不可甩"
+    },
+    {
+      "cardId": "垫底",
+      "group": "status",
+      "frame": {
+        "width": 88,
+        "height": 88
+      },
+      "shortDesc": "O-03 判定用"
+    },
+    {
+      "cardId": "CARD_BACK",
+      "group": "back",
+      "frame": {
+        "width": 112,
+        "height": 140
+      },
+      "shortDesc": null
+    }
+  ]
+}

@@ -715,36 +715,58 @@ nav.tabs button.active, .chip.on {
   margin-right: auto;
 }
 
-.title-plate {
-  display: inline-block;
-  padding: 10px 22px 14px;
-  background: var(--ink);
-  color: var(--on-dark);
-  transform: skewX(-8deg);
-  box-shadow: 6px 6px 0 rgba(11, 14, 23, 0.85);
-  position: relative;
+.hero-wordmark {
+  margin: 0;
+  padding: 0;
+  width: min(100%, 486px);
+  max-width: 100%;
+  line-height: 0;
+  overflow: visible;
 }
 
-.title-plate h1 {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 10px;
-  transform: skewX(8deg);
-  font-size: 112px;
-  line-height: 116px;
+.hero-wordmark-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 486px;
+  overflow: visible;
+}
+
+.hero-wordmark-blade-shadow {
+  fill: #14161F;
+}
+
+.hero-wordmark-blade-core {
+  fill: #FF3B30;
+}
+
+.hero-wordmark-letters text {
+  font-family: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   font-weight: 900;
-  color: var(--on-dark);
-  white-space: nowrap;
+  font-size: 88px;
+  letter-spacing: -0.04em;
+  white-space: pre;
 }
 
-.title-plate .bolt { width: 22px; height: 28px; margin-bottom: 18px; }
+.hero-wordmark-shadow {
+  fill: #14161F;
+  stroke: none;
+}
+
+.hero-wordmark-face {
+  stroke: #14161F;
+  stroke-width: 10.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  paint-order: stroke fill;
+}
 
 .hero-extra-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  margin-top: 14px;
+  margin-top: 16px;
 }
 
 .extra-bar {
@@ -1675,7 +1697,8 @@ nav.tabs button { background: var(--surface); }
 @media (max-width: 1100px) {
   :root { --nav-h: 64px; }
   .wrap, .wrap-wide, .hero-stage, .hero { padding-left: 24px; padding-right: 24px; }
-  .title-plate h1 { font-size: 84px; line-height: 88px; }
+  .hero-wordmark { width: min(100%, 460px); }
+  .hero-wordmark-svg { max-width: 460px; }
   .wrap h2, h2.section-title { font-size: 40px; line-height: 48px; }
   .play-fan { gap: 12px; }
   .play-card { width: 132px; height: 175px; margin-left: 0; }
@@ -1752,8 +1775,13 @@ nav.tabs button { background: var(--surface); }
     flex-wrap: wrap;
   }
   .war-receipt-readouts { white-space: normal; }
-  .title-plate { transform: skewX(-6deg); max-width: 100%; }
-  .title-plate h1 { transform: skewX(6deg); font-size: 56px; line-height: 60px; white-space: nowrap; }
+  .hero-wordmark {
+    width: min(100%, 338px);
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .hero-wordmark-svg { max-width: 338px; }
+  .hero-wordmark-face { stroke-width: 9.5; }
   .extra-bar { font-size: 16px; line-height: 24px; transform: skewX(-6deg); }
   .extra-bar span { transform: skewX(6deg); }
   .play-fan {

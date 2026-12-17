@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  getActionCard,
   getEventCard,
   getOkrCard,
   getRequirementCard,
@@ -30,7 +29,8 @@ import type {
   TurnPhase,
 } from "@rs/shared";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { CoachTip } from "../coach-tip";
 import { SteamShellChrome } from "../steam-shell-chrome";
 import {
@@ -47,9 +47,6 @@ import {
   barActionLabel,
   compactVariantLabel,
   enabledPlayActions,
-  handCardBadge,
-  handCardCostCopy,
-  handCardEffectLine,
   illegalReasonForCard,
   isCornerPinAction,
   isPhaseRailAction,
@@ -72,8 +69,18 @@ import {
   type InfoTip,
   type SettlementKind,
 } from "./overlay-policy";
+import {
+  WarRoomHoursCounter,
+  WarRoomPortraitCard,
+  WarRoomRequirementCard,
+  WarRoomStatusChip,
+} from "./warroom-cards";
+import {
+  fanAngleDeg,
+  isSelectionOverlayOpen,
+  selectionStrokeOpacity,
+} from "./warroom-chrome";
 
-const PHASES: TurnPhase[] = ["draw", "plan", "execute", "end"];
 const PHASE_LABEL: Record<TurnPhase, string> = {
   draw: "抽卡",
   plan: "规划",
@@ -178,28 +185,6 @@ function requirementCopy(state: GameState): string {
   return def?.name ?? "本 Sprint 未抽需求";
 }
 
-function darkBidZoneCopy(state: GameState): {
-  status: "pending" | "active" | "collapsed";
-  label: string;
-} {
-  const pending = state.pendingDarkBid;
-  if (!pending || pending.resolved) {
-    return { status: "collapsed", label: "暗标区空" };
-  }
-  const bidCount = Object.keys(pending.bids).length;
-  if (pending.isCatchUp && bidCount === 0) {
-    return { status: "pending", label: "待补开" };
-  }
-  return { status: "active", label: "暗标进行中" };
-}
-
-function seriesProgressCopy(state: GameState): string {
-  const sprintLabel = state.config.modules.continuousSprint
-    ? `Sprint ${state.sprint}/${state.config.sprintCount}`
-    : `Sprint ${state.sprint}`;
-  return `${sprintLabel} · 公共进度 ${state.progress}/${state.totalProgressTarget}`;
-}
-
 /** 人机模式下：真人是否必须亲自处理当前强制窗 */
 function humanMustHandleForced(
   state: GameState,
@@ -237,22 +222,6 @@ function turnHudCopy(opts: {
   const role = seat?.displayName ?? "—";
   const base = `Bot · ${role}`;
   return botAuto ? `${base} · 自动中…` : base;
-}
-
-function forcedWindowPreview(
-  state: GameState,
-  forced: ForcedWindowKind,
-  sprintSwitchOpen: boolean,
-): string | null {
-  if (forced === "c14") return "下一强制窗：C-14 响应";
-  if (forced === "catch_up_dark_bid") return "下一强制窗：暗标（必须出价）";
-  if (sprintSwitchOpen) return "信息：Sprint 切换文案";
-  if (state.pendingDarkBid && !state.pendingDarkBid.resolved && !state.pendingDarkBid.isCatchUp) {
-    return "预告：暗标冲刺进行中";
-  }
-  if (!state.eventFlippedThisRound) return "预告：须先翻本轮事件";
-  if (state.pendingInteraction?.type === "C13_WINDOW") return "预告：跨线结算窗";
-  return null;
 }
 
 function cloneState(state: GameState): GameState {
@@ -338,17 +307,6 @@ function mvpName(state: GameState): string {
   return best.displayName;
 }
 
-/** Busy 64:2 surround-table slots — opponents circle the felt, not a top strip. */
-type RingSlot = "left" | "top" | "top-left" | "top-right" | "right";
-
-function opponentRingSlots(count: number): RingSlot[] {
-  if (count <= 0) return [];
-  if (count === 1) return ["top"];
-  if (count === 2) return ["left", "right"];
-  if (count === 3) return ["left", "top", "right"];
-  return ["left", "top-left", "top-right", "right"];
-}
-
 export default function PlayShellPage() {
   const router = useRouter();
   const [screen, setScreen] = useState<Screen>("setup");
@@ -368,11 +326,12 @@ export default function PlayShellPage() {
   const [commitGen, setCommitGen] = useState(0);
   const [botFlash, setBotFlash] = useState<string | null>(null);
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
+  const [selectedHandIndex, setSelectedHandIndex] = useState<number | null>(null);
   const [selectedVariantKey, setSelectedVariantKey] = useState<string | null>(null);
   const [illegalHint, setIllegalHint] = useState<string | null>(null);
   const [tableDetail, setTableDetail] = useState<TableDetailKind>(null);
   const [perfBarOpen, setPerfBarOpen] = useState(false);
-  const phaseBarRef = useRef<HTMLElement | null>(null);
+  const phaseBarRef = useRef<HTMLDivElement | null>(null);
   const forcedWindowRef = useRef<HTMLElement | null>(null);
   const confirmPlayRef = useRef<HTMLButtonElement | null>(null);
   const handFanRef = useRef<HTMLUListElement | null>(null);
@@ -437,6 +396,7 @@ export default function PlayShellPage() {
 
   function clearCardSelection() {
     setSelectedCardId(null);
+    setSelectedHandIndex(null);
     setSelectedVariantKey(null);
     setIllegalHint(null);
   }
@@ -508,16 +468,15 @@ export default function PlayShellPage() {
     window.requestAnimationFrame(() => {
       const forcedEl = forcedWindowRef.current ?? settlementLayerRef.current;
       if (forcedEl) {
-        forcedEl.focus();
-        forcedEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        forcedEl.focus({ preventScroll: true });
         return;
       }
       const confirm = confirmPlayRef.current;
       if (confirm && !confirm.disabled) {
-        confirm.focus();
+        confirm.focus({ preventScroll: true });
         return;
       }
-      handFanRef.current?.focus();
+      handFanRef.current?.focus({ preventScroll: true });
     });
   }
 
@@ -623,7 +582,13 @@ export default function PlayShellPage() {
     setState(cloneState(next));
     pushLog(events);
     setError(null);
-    clearCardSelection();
+    const forcedNow = detectForcedWindow(next);
+    const settlementNow = detectSettlement(next);
+    const overlayNow =
+      forcedNow !== null ||
+      settlementNow !== null ||
+      Boolean(next.sprintSwitchInfo);
+    if (!overlayNow) clearCardSelection();
   }
 
   function runLegal(action: LegalAction) {
@@ -671,7 +636,7 @@ export default function PlayShellPage() {
     runLegal(selectedPlayAction);
   }
 
-  function onHandCardActivate(cardId: string) {
+  function onHandCardActivate(cardId: string, index: number) {
     if (opsBlocked || actionBarLocked) return;
     const enabled = enabledPlayActions(legal, cardId);
     const turnAllowsPlay =
@@ -685,12 +650,13 @@ export default function PlayShellPage() {
       const reason = illegalReasonForCard(legal, cardId, turnAllowsPlay);
       setIllegalHint(`为何不可：${reason}`);
       setSelectedCardId(null);
+      setSelectedHandIndex(null);
       setSelectedVariantKey(null);
       return;
     }
 
     setIllegalHint(null);
-    if (selectedCardId === cardId) {
+    if (selectedCardId === cardId && selectedHandIndex === index) {
       if (enabled.length === 1) {
         runLegal(enabled[0]!);
         return;
@@ -704,6 +670,7 @@ export default function PlayShellPage() {
     }
 
     setSelectedCardId(cardId);
+    setSelectedHandIndex(index);
     if (enabled.length === 1 && enabled[0]!.action.type === "PLAY_CARD") {
       setSelectedVariantKey(playVariantKey(enabled[0]!.action));
     } else {
@@ -1058,15 +1025,14 @@ export default function PlayShellPage() {
 
   if (!state) return null;
 
+  function renderForcedPortal(node: ReactNode) {
+    if (typeof document === "undefined") return node;
+    return createPortal(node, document.body);
+  }
+
   const pending = state.pendingDarkBid;
   const interaction = state.pendingInteraction;
   const activePlayer = state.players.find((p) => p.id === activeSeat)!;
-  const darkBidZone = darkBidZoneCopy(state);
-  const preview = forcedWindowPreview(state, forced, sprintSwitchOpen);
-  const progressPct = Math.min(
-    100,
-    Math.round((state.progress / Math.max(1, state.totalProgressTarget)) * 100),
-  );
   const darkBidMax = state.config.darkBidMax ?? state.constants.darkBidMax;
   const reqDef = state.requirementId ? getRequirementCard(state.requirementId) : undefined;
   const eventDef =
@@ -1076,7 +1042,6 @@ export default function PlayShellPage() {
   /** 本座在下；其余座位对面上条 — 卡牌桌空间 */
   const localSeatId = vsBot ? humanSeat : activeSeat;
   const opponents = state.players.filter((p) => p.id !== localSeatId);
-  const opponentSlots = opponentRingSlots(opponents.length);
   const localPlayer = state.players.find((p) => p.id === localSeatId) ?? activePlayer;
   const selfOkr = localPlayer.okrId ? getOkrCard(localPlayer.okrId) : undefined;
   const selfOkrSettlement =
@@ -1089,16 +1054,34 @@ export default function PlayShellPage() {
     settlementOpen &&
     (settlementKind === "okr_reveal" || settlementKind === "season_end");
   const crossLineOpen = settlementOpen && settlementKind === "cross_line";
+  const overlayOpen = isSelectionOverlayOpen({
+    forced: showForcedUi || crossLineForced,
+    sprintSwitch: sprintSwitchOpen,
+    settlement: settlementOpen,
+    tableDetail: tableDetail !== null,
+    perfBar: perfBarOpen,
+    darkMarkReveal: infoTip?.kind === "dark_bid_reveal",
+  });
+  const selectStrokeOpacity = selectionStrokeOpacity(overlayOpen);
+  const hoursBudget = Math.max(
+    localPlayer.workHoursBudget,
+    localPlayer.workHoursRemaining,
+    1,
+  );
+  const publicBugs = state.players.reduce((sum, p) => sum + p.personalBugs, 0);
+  const overtimeAction = legal.find((item) => item.action.type === "USE_BASE_OVERTIME");
+  const avatarTones = ["#2E6BFF", "#00C2A8", "#7B61FF", "#FF6B00"];
 
   return (
     <main
-      className="table-shell card-table"
+      className={`table-shell card-table war-table ${overlayOpen ? "overlay-open" : ""}`}
+      style={{ ["--wr-select-opacity" as string]: String(selectStrokeOpacity) }}
       onClick={(e) => {
         const target = e.target as HTMLElement | null;
         if (!target) return;
         if (
           target.closest(
-            ".hand-card, .corner-ops, .local-okr-card, .hand-confirm-rail, .forced-window, .settlement-layer, .target-row, .stage-card, .table-detail-layer, .seat-chip, .demo-drawer, .log-drawer, .phase-bar, .hand-head, .seat-ring, .perf-bar-overlay, .mid-ritual-board",
+            ".hand-card, .war-hud, .war-opp, .war-banner, .forced-window, .settlement-layer, .target-row, .stage-card, .table-detail-layer, .log-drawer, .phase-bar, .hand-head, .perf-bar-overlay, .mid-ritual-board, .wr-cta, .phase-rail",
           )
         ) {
           return;
@@ -1112,7 +1095,7 @@ export default function PlayShellPage() {
           {botFlash}
         </div>
       )}
-      {infoTip && (
+      {infoTip && infoTip.kind !== "dark_bid_reveal" && (
         <div
           className={`info-tip tip-${infoTip.kind}`}
           role="status"
@@ -1121,44 +1104,66 @@ export default function PlayShellPage() {
           {infoTip.text}
         </div>
       )}
-      <CoachTip ctx={coachCtx} blocked={Boolean(infoTip)} />
-      {/* 1. Phase bar — 单行 ≤40px；演示折入次要 */}
-      <header
-        className={`phase-bar ${showForcedUi || crossLineForced ? "busy" : "idle"}`}
-        aria-label="相位条"
-        tabIndex={-1}
-        ref={phaseBarRef}
-      >
-        <div className="phase-bar-main">
-          <div className="phase-bar-title">
-            <strong>需求风暴</strong>
-          </div>
-          <div className="phase-steps" aria-label="回合四阶段">
-            {PHASES.map((phase) => (
-              <div
-                key={phase}
-                className={`phase ${state.turnPhase === phase ? "active" : ""}`}
-              >
-                {PHASE_LABEL[phase]}
-              </div>
-            ))}
-          </div>
-          <div className="phase-bar-status">
-            <span className="phase-now">{PHASE_LABEL[state.turnPhase]}</span>
-            {showForcedUi || crossLineForced || preview ? (
-              <span className="phase-preview">{preview ?? "强制窗进行中"}</span>
-            ) : (
-              <span className="phase-hud">
-                {turnHudCopy({
-                  vsBot,
-                  isHumanTurn,
-                  currentPlayerId,
-                  state,
-                  botAuto: botActing,
-                })}
-              </span>
-            )}
-          </div>
+      <CoachTip ctx={coachCtx} blocked={Boolean(infoTip) || overlayOpen} />
+
+      <aside className="war-hud" aria-label="左侧战情 HUD">
+        <div className="wr-sprint-sign">
+          <div className="wr-hazard" aria-hidden />
+          需求风暴 · Sprint {state.sprint}
+        </div>
+        <button
+          type="button"
+          className="wr-hud-btn play"
+          onClick={() => {
+            if (selectedCardId) confirmSelectedPlay();
+            else handFanRef.current?.focus({ preventScroll: true });
+          }}
+        >
+          出牌 / 策略
+        </button>
+        <button
+          type="button"
+          className="wr-hud-btn detail"
+          onClick={() =>
+            setTableDetail((prev) => (prev === "requirement" ? null : "requirement"))
+          }
+        >
+          查看详情
+        </button>
+        <button
+          type="button"
+          className="wr-hud-btn overtime"
+          disabled={!overtimeAction?.enabled || opsBlocked || actionBarLocked}
+          title={overtimeAction?.reason}
+          onClick={() => {
+            if (overtimeAction) runLegal(overtimeAction);
+          }}
+        >
+          加班冲刺
+        </button>
+        <WarRoomHoursCounter
+          remaining={localPlayer.workHoursRemaining}
+          budget={hoursBudget}
+        />
+        <p className="muted" style={{ margin: 0, fontSize: "0.72rem" }}>
+          {PHASE_LABEL[state.turnPhase]} ·{" "}
+          {turnHudCopy({
+            vsBot,
+            isHumanTurn,
+            currentPlayerId,
+            state,
+            botAuto: botActing,
+          })}
+        </p>
+        <button type="button" className="ghost" onClick={openPerfBar}>
+          绩效 {localPlayer.performance}
+        </button>
+        {selfOkr ? (
+          <p className="muted" style={{ margin: 0, fontSize: "0.72rem" }}>
+            OKR · {selfOkrSettlement?.name ?? selfOkr.name}
+          </p>
+        ) : null}
+        <div className="wr-hud-tools">
           <details className="phase-demo-fold">
             <summary>演示</summary>
             <div className="demo-row">
@@ -1188,318 +1193,101 @@ export default function PlayShellPage() {
               </button>
             </div>
           </details>
-          <button type="button" className="ghost phase-back" onClick={() => setScreen("setup")}>
+          <button type="button" className="ghost" onClick={() => setScreen("setup")}>
             回开局
           </button>
         </div>
+      </aside>
 
-        {showForcedUi && forced === "c14" && interaction?.type === "C14" && (
-          <section
-            className="forced-window"
-            role="alertdialog"
-            aria-label="C-14 响应"
-            tabIndex={-1}
-            ref={forcedWindowRef}
-          >
-            <h2>必须响应 C-14，不能跳过</h2>
-            <p>
-              {seatLabel(state, interaction.sourceId)} 的互动针对{" "}
-              <strong>{seatLabel(state, interaction.targetId)}</strong>
-              。被针对者须打出 C-14 或放弃以关闭窗口，然后才结算。
-            </p>
-            <p className="muted">强制窗覆盖本座操作；完成响应后自动关闭。</p>
-            <div className="action-list forced-actions">
-              {legal
-                .filter(
-                  (item) =>
-                    item.action.type === "RESPOND_C14" ||
-                    item.action.type === "DECLINE_C14",
-                )
-                .map((item, index) => (
-                  <button
-                    key={`c14-${item.label}-${index}`}
-                    type="button"
-                    disabled={!item.enabled}
-                    title={item.reason}
-                    onClick={() => runLegal(item)}
-                  >
-                    {item.label}
-                    {!item.enabled && item.reason ? ` — ${item.reason}` : ""}
-                  </button>
-                ))}
+      <header className="war-opponents" aria-label="对手席位">
+        {opponents.map((p, index) => {
+          const isBot = vsBot && p.id !== humanSeat;
+          const isTurn = p.id === currentPlayerId;
+          const debtPressure = p.personalDebt > 0 || p.personalBugs > 0;
+          const canSwitchSeat = !vsBot;
+          return (
+            <div
+              key={p.id}
+              className={`war-opp ${isTurn ? "turn" : ""}`}
+              role={canSwitchSeat ? "button" : "group"}
+              tabIndex={canSwitchSeat ? 0 : undefined}
+              onClick={() => {
+                if (canSwitchSeat) {
+                  setActiveSeat(p.id);
+                  clearCardSelection();
+                }
+              }}
+              onKeyDown={(e) => {
+                if (!canSwitchSeat) return;
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setActiveSeat(p.id);
+                  clearCardSelection();
+                }
+              }}
+            >
+              <span
+                className="war-avatar"
+                style={{ background: avatarTones[index % avatarTones.length] }}
+                aria-hidden
+              />
+              <span>
+                <strong>
+                  {p.displayName}
+                  {isBot ? " · Bot" : ""}
+                </strong>
+                <span className="meta">
+                  剩 {p.workHoursRemaining}h · 手牌 {p.hand.length}
+                </span>
+              </span>
+              {debtPressure ? <span className="war-opp-badge" title={`债${p.personalDebt}/Bug${p.personalBugs}`} /> : null}
             </div>
-          </section>
-        )}
-
-        {showForcedUi && forced === "catch_up_dark_bid" && pending && !pending.resolved && (
-          <section
-            className="forced-window catch-up"
-            role="alertdialog"
-            aria-label={pending.isCatchUp ? "跨线补开暗标" : "冲刺区暗标"}
-            tabIndex={-1}
-            ref={forcedWindowRef}
-          >
-            <h2>{pending.isCatchUp ? "必须补开，不能跳过" : "暗标进行中，不能跳过"}</h2>
-            <p>
-              里程碑 <strong>{milestoneName(state, pending.milestoneId)}</strong>
-              {pending.isCatchUp
-                ? "：未进冲刺区却将跨线，结算前强制补开暗标。"
-                : "：冲刺区暗标，全员出价后继续。"}
-            </p>
-            {state.pendingProgressSettlement && (
-              <p className="warn">
-                进度结算已挂起（+{state.pendingProgressSettlement.progressGain}
-                ），全员出价前不会结算。
-              </p>
-            )}
-            <div className="bid-row">
-              <p className="bid-label">
-                你的出价（0–{darkBidMax}）
-              </p>
-              <div className="bid-pills" role="group" aria-label="暗标出价">
-                {Array.from({ length: darkBidMax + 1 }, (_, amount) => (
-                  <button
-                    key={`bid-pill-${amount}`}
-                    type="button"
-                    className={`bid-pill ${bidAmount === amount ? "selected" : ""}`}
-                    onClick={() => setBidAmount(amount)}
-                  >
-                    {amount}
-                  </button>
-                ))}
-              </div>
-              <p className="muted">
-                已出价：
-                {state.playerOrder
-                  .map((id) => {
-                    const label = seatLabel(state, id);
-                    return `${label}${id in pending.bids ? "✓" : "…"}`;
-                  })
-                  .join("  ")}
-              </p>
-            </div>
-            <div className="action-list forced-actions">
-              {legal
-                .filter(
-                  (item) =>
-                    item.action.type === "SUBMIT_DARK_BID" ||
-                    item.action.type === "RESOLVE_DARK_BID",
-                )
-                .map((item, index) => (
-                  <button
-                    key={`bid-${item.label}-${index}`}
-                    type="button"
-                    disabled={!item.enabled}
-                    title={item.reason}
-                    onClick={() => runLegal(item)}
-                  >
-                    {item.label}
-                    {!item.enabled && item.reason ? ` — ${item.reason}` : ""}
-                  </button>
-                ))}
-            </div>
-          </section>
-        )}
-
-        {sprintSwitchOpen && state.sprintSwitchInfo && (
-          <section
-            className="forced-window sprint info-layer"
-            role="dialog"
-            aria-label="Sprint 切换"
-            tabIndex={-1}
-          >
-            <h2>
-              Sprint 切换 {state.sprintSwitchInfo.fromSprint} →{" "}
-              {state.sprintSwitchInfo.toSprint}
-            </h2>
-            <ul className="switch-facts">
-              <li>进度 → 0</li>
-              <li>债 / Bug 清空（{state.sprintSwitchInfo.cleared.join("、")}）</li>
-              <li>绩效结转（{state.sprintSwitchInfo.carried.join("、")}）</li>
-            </ul>
-            <p className="muted">
-              需求{" "}
-              {getRequirementCard(state.sprintSwitchInfo.previousRequirementId)?.name ?? "—"}{" "}
-              → {getRequirementCard(state.sprintSwitchInfo.nextRequirementId)?.name ?? "—"}
-            </p>
-            <p className="muted">信息窗 · 不挡操作 · 下一节点到达时自动关闭</p>
-            <button type="button" className="primary" onClick={ackSprintSwitch}>
-              知道了
-            </button>
-          </section>
-        )}
+          );
+        })}
       </header>
 
-      {/* 2–3. Seat ring around felt table (Busy 64:2) — upper opponents + mid battlefield */}
-      <section className="seat-ring" aria-label="座位环">
-        <div className="seat-ring-arena">
-          {opponents.map((p, index) => {
-            const isBot = vsBot && p.id !== humanSeat;
-            const isTurn = p.id === currentPlayerId;
-            const debtPressure = p.personalDebt > 0 || p.personalBugs > 0;
-            const canSwitchSeat = !vsBot;
-            const slot = opponentSlots[index] ?? "top";
-            return (
-              <div
-                key={p.id}
-                className={`seat-chip ring-seat slot-${slot} ${isTurn ? "turn" : ""} ${
-                  isBot ? "bot" : ""
-                } ${canSwitchSeat ? "switchable" : ""}`}
-                role={canSwitchSeat ? "button" : "group"}
-                tabIndex={canSwitchSeat ? 0 : undefined}
-                onClick={() => {
-                  if (canSwitchSeat) {
-                    setActiveSeat(p.id);
-                    clearCardSelection();
-                  }
-                }}
-                onKeyDown={(e) => {
-                  if (!canSwitchSeat) return;
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    setActiveSeat(p.id);
-                    clearCardSelection();
-                  }
-                }}
-              >
-                <div className="seat-chip-head">
-                  <span className="seat-color" aria-hidden />
-                  <div className="seat-titles">
-                    <strong>
-                      {p.displayName}
-                      {isBot ? <span className="bot-tag"> Bot</span> : null}
-                    </strong>
-                    <span className="seat-status">
-                      {isTurn ? "行动中" : "已入座"}
-                    </span>
-                  </div>
-                </div>
-                <div className="seat-stats">
-                  <button
-                    type="button"
-                    className="perf-hit"
-                    title="查看绩效条"
-                    aria-label={`${p.displayName} 绩效 ${p.performance}，打开绩效条`}
-                    onClick={openPerfBar}
-                  >
-                    绩 {p.performance}
-                  </button>
-                  <span>手 {p.hand.length}</span>
-                  <span className={debtPressure ? "pressure" : undefined}>
-                    债{p.personalDebt}/Bug{p.personalBugs}
-                  </span>
-                </div>
-                <span className="seat-okr locked" title="他座 OKR 不可窥">
-                  已抽取 · 结算亮牌
-                </span>
-              </div>
-            );
-          })}
-
-          {/* Mid battlefield — 进度轨 + 三槽放大 */}
-          <section className="table-center" aria-label="桌心公共区">
-        <div className="series-line">{seriesProgressCopy(state)}</div>
-
-        <div className="progress-block">
-          <div className="progress-meta">
-            {state.publicDebt > 0 ? (
-              <span className="pressure">公共债 {state.publicDebt}</span>
-            ) : (
-              <span>公共债 0</span>
-            )}
+      <section className="war-center" aria-label="中央需求战情板">
+        <div className="war-board">
+          <div className="war-board-row">
+            <WarRoomStatusChip kind="bug" count={publicBugs} label="Bug" />
+            <button
+              type="button"
+              className="stage-card req-face"
+              aria-label="当前需求"
+              onClick={() =>
+                setTableDetail((prev) => (prev === "requirement" ? null : "requirement"))
+              }
+              style={{ padding: 0, border: 0, background: "transparent", boxShadow: "none" }}
+            >
+              {state.requirementId ? (
+                <WarRoomRequirementCard
+                  cardId={state.requirementId}
+                  progress={state.progress}
+                  target={state.totalProgressTarget}
+                />
+              ) : (
+                <span>本 Sprint 未抽需求</span>
+              )}
+            </button>
+            <WarRoomStatusChip
+              kind="debt"
+              count={state.publicDebt}
+              label="公共债"
+            />
           </div>
-          <div className="progress-track" aria-hidden>
-            <div className="progress-fill" style={{ width: `${progressPct}%` }} />
-            {state.milestones.map((m) => {
-              const left = Math.min(
-                100,
-                Math.round((m.threshold / Math.max(1, state.totalProgressTarget)) * 100),
-              );
-              const crossed = state.crossedMilestones.includes(m.id);
-              return (
-                <div
-                  key={m.id}
-                  className={`milestone-mark ${crossed ? "crossed" : ""}`}
-                  style={{ left: `${left}%` }}
-                  title={`${m.name} @ ${m.threshold}`}
-                >
-                  <span>{m.name}</span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="table-slots">
           <button
             type="button"
-            className={`stage-card req-face ${tableDetail === "requirement" ? "detail-open" : ""}`}
-            aria-label="当前需求"
-            aria-expanded={tableDetail === "requirement"}
-            onClick={() =>
-              setTableDetail((prev) => (prev === "requirement" ? null : "requirement"))
-            }
-          >
-            <span className="card-badge">R</span>
-            <span className="slot-label">当前需求</span>
-            <strong>{requirementCopy(state)}</strong>
-            {reqDef ? (
-              <span className="stage-card-meta">难度 {reqDef.difficulty}</span>
-            ) : (
-              <span className="stage-card-meta muted-slot">空槽说明</span>
-            )}
-          </button>
-
-          <button
-            type="button"
-            className={`stage-card event-slot ${
-              eventDef ? "filled" : "empty"
-            } ${tableDetail === "event" ? "detail-open" : ""}`}
-            aria-label="事件"
-            aria-expanded={tableDetail === "event"}
+            className={`war-event-slot ${eventDef ? "filled" : "empty"}`}
             disabled={!eventDef}
             onClick={() => {
               if (!eventDef) return;
               setTableDetail((prev) => (prev === "event" ? null : "event"));
             }}
           >
-            {eventDef ? (
-              <>
-                <span className="card-badge">E</span>
-                <span className="slot-label">事件</span>
-                <strong className="event-name">{eventDef.name}</strong>
-                <span className="stage-card-meta">{eventDef.trigger}</span>
-              </>
-            ) : (
-              <>
-                <span className="slot-label">事件</span>
-                <span>{eventBarCopy(state)}</span>
-              </>
-            )}
+            {eventDef
+              ? `当前事件 ${eventDef.id} ${eventDef.name}`
+              : eventBarCopy(state)}
           </button>
-
-          <div
-            className={`stage-card dark-bid-slot ${darkBidZone.status}${
-              darkBidZone.status === "collapsed" ? "" : " fogged"
-            }`}
-            aria-label={
-              darkBidZone.status === "collapsed"
-                ? "暗标区空"
-                : "暗标区（背面，不可窥视）"
-            }
-          >
-            {darkBidZone.status === "collapsed" ? (
-              <>
-                <span className="slot-label">暗标</span>
-                <span className="status-copy">{darkBidZone.label}</span>
-              </>
-            ) : (
-              <>
-                <p className="dark-bid-mark">RS</p>
-                <span className="fog-copy">背面</span>
-              </>
-            )}
-          </div>
         </div>
 
         {tableDetail === "requirement" && (
@@ -1509,7 +1297,6 @@ export default function PlayShellPage() {
               className="table-detail-card"
               onClick={() => setTableDetail(null)}
             >
-              <span className="card-badge">R</span>
               <strong>{reqDef?.name ?? "本 Sprint 未抽需求"}</strong>
               <span className="detail-cost">
                 {reqDef ? `难度 ${reqDef.difficulty}` : "—"}
@@ -1529,7 +1316,6 @@ export default function PlayShellPage() {
               className="table-detail-card"
               onClick={() => setTableDetail(null)}
             >
-              <span className="card-badge">E</span>
               <strong>{eventDef.name}</strong>
               <span className="detail-cost">{eventDef.trigger}</span>
               <p className="detail-effect">{eventDef.effectText}</p>
@@ -1538,7 +1324,6 @@ export default function PlayShellPage() {
           </div>
         )}
 
-        {/* Mid-zone: light 绩效条 — does not cover hand / local OKR */}
         {perfBarOpen && !midBoardOpen && (
           <div
             className="perf-bar-overlay"
@@ -1547,10 +1332,7 @@ export default function PlayShellPage() {
             aria-label="绩效条"
             onClick={closePerfBar}
           >
-            <div
-              className="perf-bar-panel"
-              onClick={(e) => e.stopPropagation()}
-            >
+            <div className="perf-bar-panel" onClick={(e) => e.stopPropagation()}>
               <header className="perf-bar-head">
                 <h2>绩效条</h2>
                 <p className="muted">公开总分 · 跨线/赛季即时更新</p>
@@ -1564,9 +1346,7 @@ export default function PlayShellPage() {
                 {perfRanks.map((row) => (
                   <div
                     key={row.playerId}
-                    className={`perf-bar-row ${
-                      row.playerId === localSeatId ? "local" : ""
-                    }`}
+                    className={`perf-bar-row ${row.playerId === localSeatId ? "local" : ""}`}
                     role="row"
                   >
                     <span role="cell">{row.rank}</span>
@@ -1584,7 +1364,6 @@ export default function PlayShellPage() {
           </div>
         )}
 
-        {/* Mid-zone ritual boards: pre-reveal 候选 (weak) · post-reveal 终局 (authoritative) */}
         {midBoardOpen && settlementKind === "season_end" && (
           <div
             className="mid-ritual-board candidate"
@@ -1595,17 +1374,10 @@ export default function PlayShellPage() {
             <h2>系列 MVP 候选</h2>
             <p className="muted">隐藏 OKR 尚未亮牌 · 排名仅供参考</p>
             <div className="ritual-rank-table" role="table" aria-label="候选排名">
-              <div className="ritual-rank-row head" role="row">
-                <span role="columnheader">名次</span>
-                <span role="columnheader">座位</span>
-                <span role="columnheader">总绩效</span>
-              </div>
               {perfRanks.map((row) => (
                 <div
                   key={row.playerId}
-                  className={`ritual-rank-row ${
-                    row.playerId === localSeatId ? "local" : ""
-                  }`}
+                  className={`ritual-rank-row ${row.playerId === localSeatId ? "local" : ""}`}
                   role="row"
                 >
                   <span role="cell">{row.rank}</span>
@@ -1639,13 +1411,7 @@ export default function PlayShellPage() {
                 系列 MVP · <strong>{mvpName(state)}</strong>
               </p>
             </header>
-
             <div className="ritual-rank-table" role="table" aria-label="最终排名">
-              <div className="ritual-rank-row head" role="row">
-                <span role="columnheader">名次</span>
-                <span role="columnheader">座位</span>
-                <span role="columnheader">总绩效</span>
-              </div>
               {perfRanks.map((row) => {
                 const isMvp = state.winnerId === row.playerId;
                 return (
@@ -1659,9 +1425,7 @@ export default function PlayShellPage() {
                     <span role="cell">{row.rank}</span>
                     <span role="cell">
                       {row.displayName}
-                      {isMvp ? (
-                        <span className="mvp-tag"> 系列 MVP</span>
-                      ) : null}
+                      {isMvp ? <span className="mvp-tag"> 系列 MVP</span> : null}
                     </span>
                     <span role="cell" className="perf-total">
                       {row.performance}
@@ -1670,7 +1434,6 @@ export default function PlayShellPage() {
                 );
               })}
             </div>
-
             <div className="settlement-okr-list ritual-okr-list">
               {state.okrSettlements.map((row: OkrEvaluation) => (
                 <div key={row.playerId} className="settlement-okr-row">
@@ -1682,177 +1445,89 @@ export default function PlayShellPage() {
                 </div>
               ))}
             </div>
-
             <button type="button" className="primary" onClick={closeSettlement}>
               关闭并回到操作区
             </button>
           </div>
         )}
-          </section>
-        </div>
       </section>
 
-      {/* 4. Bottom — 左 OKR 竖卡 · 中手牌扇 · 右下仅钉工时/结束 */}
       <section
-        className={`local-zone ${opsBlocked ? "covered" : ""} ${
+        className={`war-hand-dock local-zone ${opsBlocked ? "covered" : ""} ${
           actionBarLocked ? "bot-locked" : ""
         }`}
-        aria-label="本座区"
-        onClick={(e) => {
-          if (e.target === e.currentTarget) clearCardSelection();
-        }}
+        aria-label="底部手牌坞"
       >
-        {opsBlocked && (
-          <div className="ops-cover local-cover" aria-hidden>
-            <span>强制窗进行中 · 完成本座强制响应后继续</span>
-          </div>
-        )}
-
-        <aside
-          className={`local-okr-card ${selfOkrSettlement ? "revealed" : "hidden-self"}`}
-          aria-label="本座 OKR"
-        >
-          <span className="okr-kicker">本座 OKR</span>
-          <strong className="okr-name">
-            {selfOkrSettlement?.name ?? selfOkr?.name ?? "未抽取"}
-          </strong>
-          <p className="okr-cond">
-            {selfOkrSettlement?.conditionText ??
-              selfOkr?.conditionText ??
-              "开局暗抽，总结算亮牌"}
-          </p>
-          <p className="okr-reward">
-            奖励 +{selfOkr?.reward ?? selfOkrSettlement?.reward ?? "—"}
-          </p>
-          {selfOkrSettlement ? (
-            <p className={selfOkrSettlement.achieved ? "okr-ok" : "okr-miss"}>
-              {selfOkrSettlement.achieved
-                ? `达成 +${selfOkrSettlement.reward}`
-                : "未达成"}
-            </p>
-          ) : null}
-        </aside>
-
         <div className="local-hand-block">
-          <div className="hand-confirm-rail">
-            <div className="hand-head">
-              <h2>
-                {localPlayer.displayName}
-                <span className="hand-meta-inline">
-                  {" "}
-                  ·{" "}
-                  <button
-                    type="button"
-                    className="perf-hit inline"
-                    title="查看绩效条"
-                    aria-label={`本座绩效 ${localPlayer.performance}，打开绩效条`}
-                    onClick={openPerfBar}
-                  >
-                    绩 {localPlayer.performance}
-                  </button>{" "}
-                  · 手 {localPlayer.hand.length} · 债
-                  {localPlayer.personalDebt}/Bug{localPlayer.personalBugs}
-                </span>
-              </h2>
-              {selectedCardId ? (
-                <button type="button" className="ghost" onClick={clearCardSelection}>
-                  取消选择
-                </button>
-              ) : null}
-            </div>
-            {illegalHint ? <p className="hand-hint">{illegalHint}</p> : null}
-            {error && <p className="error">{error}</p>}
-            {selectedCardId && selectedPlayOptions.length > 1 ? (
-              <div className="target-row" role="group" aria-label="出牌目标">
-                <span className="target-label">选择目标</span>
-                {selectedPlayOptions.map((item, index) => {
-                  if (item.action.type !== "PLAY_CARD") return null;
-                  const key = playVariantKey(item.action);
-                  return (
-                    <button
-                      key={`var-${key}-${index}`}
-                      type="button"
-                      className={`target-chip ${
-                        selectedVariantKey === key ? "selected" : ""
-                      }`}
-                      onClick={() => setSelectedVariantKey(key)}
-                    >
-                      {compactVariantLabel(item, (id) => seatLabel(state, id))}
-                    </button>
-                  );
-                })}
-              </div>
-            ) : null}
-            <div className="hand-rail-actions">
+          <div className="phase-rail" ref={phaseBarRef} tabIndex={-1}>
+            {phaseRailActions.map((item, index) => (
               <button
+                key={`${item.action.type}-${index}`}
                 type="button"
-                className="primary confirm-play"
-                ref={confirmPlayRef}
-                disabled={!selectedPlayAction || opsBlocked || actionBarLocked}
-                title={
-                  !selectedCardId
-                    ? "先点选一张可打出的手牌"
-                    : selectedPlayOptions.length > 1 && !selectedVariantKey
-                      ? "请选择目标"
-                      : undefined
-                }
-                onClick={confirmSelectedPlay}
+                disabled={!item.enabled || opsBlocked || actionBarLocked}
+                title={actionBarLocked ? "Bot 回合自动中" : item.reason}
+                onClick={() => runLegal(item)}
               >
-                确认打出
+                {barActionLabel(item)}
               </button>
-              {phaseRailActions.map((item, index) => (
-                <button
-                  key={`${item.action.type}-${index}`}
-                  type="button"
-                  disabled={!item.enabled || opsBlocked || actionBarLocked}
-                  title={actionBarLocked ? "Bot 回合自动中" : item.reason}
-                  className={
-                    !item.enabled || actionBarLocked ? "illegal" : undefined
-                  }
-                  onClick={() => runLegal(item)}
-                >
-                  {barActionLabel(item)}
-                  {!item.enabled && item.reason ? ` — ${item.reason}` : ""}
-                </button>
-              ))}
-            </div>
+            ))}
           </div>
-
+          {illegalHint ? <p className="hand-hint">{illegalHint}</p> : null}
+          {error && <p className="error">{error}</p>}
+          {selectedCardId && selectedPlayOptions.length > 1 ? (
+            <div className="target-row" role="group" aria-label="出牌目标">
+              <span className="target-label">选择目标</span>
+              {selectedPlayOptions.map((item, index) => {
+                if (item.action.type !== "PLAY_CARD") return null;
+                const key = playVariantKey(item.action);
+                return (
+                  <button
+                    key={`var-${key}-${index}`}
+                    type="button"
+                    className={`target-chip ${selectedVariantKey === key ? "selected" : ""}`}
+                    onClick={() => setSelectedVariantKey(key)}
+                  >
+                    {compactVariantLabel(item, (id) => seatLabel(state, id))}
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
           {activePlayer.hand.length === 0 ? (
             <p className="muted hand-empty">空手牌</p>
           ) : (
             <ul className="hand-fan" aria-label="可点选手牌" tabIndex={-1} ref={handFanRef}>
               {activePlayer.hand.map((cardId, index) => {
-                const card = getActionCard(cardId);
-                const badge = handCardBadge(cardId);
                 const enabled = enabledPlayActions(legal, cardId);
                 const isLegal = enabled.length > 0 && !opsBlocked && !actionBarLocked;
-                const isSelected = selectedCardId === cardId;
+                const isSelected =
+                  selectedCardId === cardId && selectedHandIndex === index;
                 const plays = playActionsForCard(legal, cardId);
-                const greyReason =
-                  !isLegal
-                    ? illegalReasonForCard(
-                        legal,
-                        cardId,
-                        state.turnPhase === "execute" &&
-                          currentPlayerId === activeSeat &&
-                          state.eventFlippedThisRound,
-                      )
-                    : undefined;
+                const angle = isSelected ? 0 : fanAngleDeg(index, activePlayer.hand.length);
+                const greyReason = !isLegal
+                  ? illegalReasonForCard(
+                      legal,
+                      cardId,
+                      state.turnPhase === "execute" &&
+                        currentPlayerId === activeSeat &&
+                        state.eventFlippedThisRound,
+                    )
+                  : undefined;
                 return (
                   <li key={`${cardId}-${index}`}>
                     <button
                       type="button"
-                      className={`hand-card ${isLegal ? "legal" : "illegal"} ${
-                        isSelected ? "selected" : ""
-                      }`}
+                      className={`hand-card ${
+                        isLegal || isSelected ? "legal" : "illegal"
+                      } ${isSelected ? "selected" : ""}`}
+                      style={{ transform: `rotate(${angle}deg)` }}
                       disabled={opsBlocked || actionBarLocked}
                       title={greyReason}
                       aria-pressed={isSelected}
                       aria-disabled={!isLegal}
                       onClick={(e) => {
                         e.stopPropagation();
-                        onHandCardActivate(cardId);
+                        onHandCardActivate(cardId, index);
                       }}
                       onPointerDown={() => {
                         if (isLegal || opsBlocked || actionBarLocked) return;
@@ -1871,12 +1546,7 @@ export default function PlayShellPage() {
                       onPointerLeave={clearIllegalPressTimer}
                       onPointerCancel={clearIllegalPressTimer}
                     >
-                      <span className={`card-badge ${badge === "I" ? "accent" : ""}`}>
-                        {badge}
-                      </span>
-                      <span className="hand-card-name">{card?.name ?? "未知卡"}</span>
-                      <span className="hand-card-meta">{handCardCostCopy(cardId)}</span>
-                      <span className="hand-card-effect">{handCardEffectLine(cardId)}</span>
+                      <WarRoomPortraitCard cardId={cardId} selected={isSelected} />
                     </button>
                   </li>
                 );
@@ -1884,34 +1554,31 @@ export default function PlayShellPage() {
             </ul>
           )}
         </div>
-
-        <aside
-          className="corner-ops"
-          aria-label="本座钉住操作"
-          aria-disabled={opsBlocked || actionBarLocked}
-        >
-          <div className="corner-pin-actions">
-            {cornerPinActions.map((item, index) => (
+        <div className="wr-action-group">
+          {cornerPinActions
+            .filter((item) => item.action.type !== "USE_BASE_OVERTIME")
+            .map((item, index) => (
               <button
-                key={`${item.action.type}-${index}`}
+                key={`pin-${item.action.type}-${index}`}
                 type="button"
+                className="wr-end-turn"
                 disabled={!item.enabled || opsBlocked || actionBarLocked}
                 title={actionBarLocked ? "Bot 回合自动中" : item.reason}
-                className={
-                  !item.enabled || actionBarLocked
-                    ? "illegal"
-                    : item.action.type === "USE_BASE_OVERTIME"
-                      ? "primary"
-                      : undefined
-                }
                 onClick={() => runLegal(item)}
               >
                 {barActionLabel(item)}
-                {!item.enabled && item.reason ? ` — ${item.reason}` : ""}
               </button>
             ))}
-          </div>
-        </aside>
+          <button
+            type="button"
+            className="primary confirm-play wr-cta"
+            ref={confirmPlayRef}
+            disabled={!selectedPlayAction || opsBlocked || actionBarLocked}
+            onClick={confirmSelectedPlay}
+          >
+            确认出牌
+          </button>
+        </div>
       </section>
 
       <details className="log-drawer">
@@ -1923,8 +1590,143 @@ export default function PlayShellPage() {
         </ul>
       </details>
 
-      {/* 5. Settlement layer — 跨线仍用全屏浮层；终局板在桌心 mid */}
-      {crossLineOpen && (
+      {showForcedUi && forced === "c14" && interaction?.type === "C14" && renderForcedPortal(
+        <section
+          className="forced-window war-ritual"
+          role="alertdialog"
+          aria-label="C-14 响应"
+          tabIndex={-1}
+          ref={forcedWindowRef}
+        >
+          <div className="war-banner">
+            <div className="hazard-bar" />
+            <div className="war-stamp">反制</div>
+            <h2>必须响应 C-14</h2>
+            <p>
+              {seatLabel(state, interaction.sourceId)} 的互动针对{" "}
+              <strong>{seatLabel(state, interaction.targetId)}</strong>
+              。不能跳过。
+            </p>
+            <div className="action-list forced-actions">
+              {legal
+                .filter(
+                  (item) =>
+                    item.action.type === "RESPOND_C14" ||
+                    item.action.type === "DECLINE_C14",
+                )
+                .map((item, index) => (
+                  <button
+                    key={`c14-${item.label}-${index}`}
+                    type="button"
+                    className="press-hard"
+                    disabled={!item.enabled}
+                    title={item.reason}
+                    onClick={() => runLegal(item)}
+                  >
+                    {item.label}
+                    {!item.enabled && item.reason ? ` — ${item.reason}` : ""}
+                  </button>
+                ))}
+            </div>
+          </div>
+        </section>,
+      )}
+
+      {showForcedUi && forced === "catch_up_dark_bid" && pending && !pending.resolved && renderForcedPortal(
+        <section
+          className="forced-window catch-up war-ritual"
+          role="alertdialog"
+          aria-label={pending.isCatchUp ? "跨线补开暗标" : "冲刺区暗标"}
+          tabIndex={-1}
+          ref={forcedWindowRef}
+        >
+          <div className="war-banner orange">
+            <div className="hazard-bar" />
+            <div className="war-stamp">{pending.isCatchUp ? "补开" : "暗标"}</div>
+            <h2>{pending.isCatchUp ? "跨线补开" : "暗标冲刺"}</h2>
+            <p>
+              里程碑 <strong>{milestoneName(state, pending.milestoneId)}</strong>
+              {pending.isCatchUp
+                ? "：结算前强制补开暗标。"
+                : "：全员出价后继续。"}
+            </p>
+            <div className="bid-row">
+              <p className="bid-label">你的出价（0–{darkBidMax}）</p>
+              <div className="bid-pills" role="group" aria-label="暗标出价">
+                {Array.from({ length: darkBidMax + 1 }, (_, amount) => (
+                  <button
+                    key={`bid-pill-${amount}`}
+                    type="button"
+                    className={`bid-pill ${bidAmount === amount ? "selected" : ""}`}
+                    onClick={() => setBidAmount(amount)}
+                  >
+                    {amount}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="action-list forced-actions">
+              {legal
+                .filter(
+                  (item) =>
+                    item.action.type === "SUBMIT_DARK_BID" ||
+                    item.action.type === "RESOLVE_DARK_BID",
+                )
+                .map((item, index) => (
+                  <button
+                    key={`bid-${item.label}-${index}`}
+                    type="button"
+                    className="press-hard"
+                    disabled={!item.enabled}
+                    title={item.reason}
+                    onClick={() => runLegal(item)}
+                  >
+                    {item.label}
+                    {!item.enabled && item.reason ? ` — ${item.reason}` : ""}
+                  </button>
+                ))}
+            </div>
+          </div>
+        </section>,
+      )}
+
+      {sprintSwitchOpen && state.sprintSwitchInfo && renderForcedPortal(
+        <section
+          className="forced-window sprint info-layer war-ritual"
+          role="dialog"
+          aria-label="Sprint 切换"
+          tabIndex={-1}
+        >
+          <div className="war-banner orange">
+            <div className="war-stamp">切换</div>
+            <h2>
+              Sprint {state.sprintSwitchInfo.fromSprint} → {state.sprintSwitchInfo.toSprint}
+            </h2>
+            <p>
+              进度归零 · 债 / Bug 清空 · 绩效结转
+            </p>
+            <button type="button" className="press-hard" onClick={ackSprintSwitch}>
+              知道了
+            </button>
+          </div>
+        </section>,
+      )}
+
+      {infoTip?.kind === "dark_bid_reveal" && renderForcedPortal(
+        <div className="war-ritual" role="dialog" aria-label="暗标揭晓">
+          <div className="war-banner orange">
+            <div className="hazard-bar" />
+            <div className="war-stamp">暗标揭晓</div>
+            <h2>暗标揭晓</h2>
+            <p>{infoTip.text}</p>
+            <button type="button" className="press-hard" onClick={clearInfoTip}>
+              知道了
+            </button>
+          </div>
+        </div>,
+      )}
+
+      {crossLineOpen && renderForcedPortal(
         <div
           className="settlement-layer"
           role="dialog"
@@ -1939,21 +1741,14 @@ export default function PlayShellPage() {
               <p>
                 里程碑{" "}
                 <strong>{milestoneName(state, interaction.milestoneId)}</strong>{" "}
-                突破者{" "}
-                <strong>{seatLabel(state, interaction.breakerId)}</strong>
-                。可抢功或弃权；全员弃权后发放绩效。
-                {state.pendingPerformanceSettlementQueue.length > 0
-                  ? ` 另有 ${state.pendingPerformanceSettlementQueue.length} 条跨线排队。`
-                  : ""}
+                突破者 <strong>{seatLabel(state, interaction.breakerId)}</strong>
+                。可抢功或弃权。
               </p>
             ) : state.pendingPerformanceSettlement ? (
               <p>
                 里程碑{" "}
                 <strong>
-                  {milestoneName(
-                    state,
-                    state.pendingPerformanceSettlement.milestoneId,
-                  )}
+                  {milestoneName(state, state.pendingPerformanceSettlement.milestoneId)}
                 </strong>{" "}
                 突破者{" "}
                 <strong>
@@ -1994,7 +1789,7 @@ export default function PlayShellPage() {
               </button>
             )}
           </div>
-        </div>
+        </div>,
       )}
     </main>
   );

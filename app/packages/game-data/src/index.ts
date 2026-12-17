@@ -12,6 +12,37 @@ import eventCardsJson from "./data/event-cards.json" with { type: "json" };
 import okrCardsJson from "./data/okr-cards.json" with { type: "json" };
 import requirementCardsJson from "./data/requirement-cards.json" with { type: "json" };
 
+export {
+  CARD_BACK_ID,
+  CARD_FACE_FRAMES,
+  CARD_FACE_GROUPS,
+  CARD_FACE_REFERENCE_PNGS,
+  CARD_FACE_SHORT_DESC_MAX,
+  CARD_FACE_STATUS_IDS,
+  CARD_FACE_STATUS_SHORT_DESC_MAX,
+  CARD_FACE_VERSION,
+  CARD_FACE_VISUAL_LOCKS,
+  cardFaces,
+  cardFaceShortDesc,
+  getCardFace,
+  listDeckCardFaces,
+  listFaceCards,
+  type ActionCardFace,
+  type BackCardFace,
+  type CardFace,
+  type CardFaceGroup,
+  type CardFacePortraitFrame,
+  type CardFaceReferencePng,
+  type CardFaceRequirementFrame,
+  type CardFaceStatusFrame,
+  type CardFaceStatusId,
+  type DeckCardFace,
+  type EventCardFace,
+  type OkrCardFace,
+  type RequirementCardFace,
+  type StatusCardFace,
+} from "./card-faces";
+
 type RawConstants = Omit<GameConstants, "milestonesStandard" | "milestonesTwoPlayer"> & {
   milestonesStandard: MilestoneDefinition[];
   milestonesTwoPlayer: MilestoneDefinition[];

@@ -133,28 +133,28 @@ describe("48+1 workplace card-face handoff", () => {
   });
 
   it("locks card-face visual constants", () => {
-    expect(CARD_FACE_VISUAL_LOCKS.faceFill).toBe("#E8E4D9");
-    expect(CARD_FACE_VISUAL_LOCKS.title).toBe("#2C3036");
+    expect(CARD_FACE_VISUAL_LOCKS.faceFill).toBe("#F7F4EB");
+    expect(CARD_FACE_VISUAL_LOCKS.title).toBe("#14161F");
     expect(CARD_FACE_VISUAL_LOCKS.shortDesc).toEqual({
-      color: "#2C3036",
-      opacity: 0.7,
-      rgba: "rgba(44,48,54,0.7)",
-      approxHex: "#646666",
+      color: "#14161F",
+      opacity: 0.72,
+      rgba: "rgba(20,22,31,0.72)",
+      approxHex: "#5A5C64",
     });
-    expect(CARD_FACE_VISUAL_LOCKS.id).toBe("#9A9488");
+    expect(CARD_FACE_VISUAL_LOCKS.id).toBe("#5E6472");
     expect(CARD_FACE_VISUAL_LOCKS.back).toEqual({
-      base: "#2C3036",
-      sheen: "#3E444C",
+      base: "#131826",
+      sheen: "#C8FF00",
     });
-    expect(CARD_FACE_VISUAL_LOCKS.rarityGems.N).toEqual({ fill: "#9A9488" });
+    expect(CARD_FACE_VISUAL_LOCKS.rarityGems.N).toEqual({ fill: "#9AA0AE" });
     expect(CARD_FACE_VISUAL_LOCKS.rarityGems.R).toEqual({
-      fill: "#E8E4D9",
-      stroke: "#2C3036",
-      strokeWidthPx: 1.5,
+      fill: "transparent",
+      stroke: "#FFFFFF",
+      strokeWidthPx: 2,
     });
-    expect(CARD_FACE_VISUAL_LOCKS.rarityGems.E).toEqual({ fill: "#E85D04" });
+    expect(CARD_FACE_VISUAL_LOCKS.rarityGems.E).toEqual({ fill: "#FF6B00" });
     expect(CARD_FACE_VISUAL_LOCKS.actionYellow).toEqual({
-      hex: "#F5C518",
+      hex: "#C8FF00",
       usage: "selection-stroke-only",
       bannedOnFaceArt: true,
     });

@@ -660,15 +660,31 @@ nav.tabs button.active, .chip.on {
 .hero-stage {
   max-width: var(--max-w);
   margin: 0 auto;
-  padding: 28px 32px 24px;
+  padding: 28px 32px 88px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
   gap: 24px 28px;
-  align-items: start;
+  align-items: stretch;
 }
 
 .hero-copy { grid-column: 1; }
-.play-zone { grid-column: 2; grid-row: 1 / span 4; }
+.play-zone {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  --play-row: calc(148px * 4 + 16px * 3);
+}
+
+.play-fan,
+.war-receipt {
+  width: var(--play-row);
+  max-width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
 
 .title-plate {
   display: inline-block;
@@ -733,7 +749,7 @@ nav.tabs button.active, .chip.on {
 
 .board {
   width: 300px;
-  min-height: 200px;
+  min-height: 164px;
   background: #fbf9f3;
   border: 3px solid var(--ink);
   box-shadow: var(--shadow-paper);
@@ -756,7 +772,7 @@ nav.tabs button.active, .chip.on {
   gap: 10px;
 }
 .sticky {
-  min-height: 72px;
+  min-height: 58px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -783,7 +799,7 @@ nav.tabs button.active, .chip.on {
 
 .work-order {
   width: 240px;
-  min-height: 220px;
+  min-height: 176px;
   background: var(--surface);
   border: 3px solid var(--ink);
   box-shadow: var(--shadow-paper);
@@ -972,10 +988,10 @@ nav.tabs button.active, .chip.on {
 
 .stamp {
   position: absolute;
-  right: 10px;
-  bottom: 8px;
-  width: 58px;
-  height: 58px;
+  right: 6px;
+  bottom: 4px;
+  width: 52px;
+  height: 52px;
   font-size: 12px;
   line-height: 15px;
   border-radius: 50%;
@@ -986,8 +1002,8 @@ nav.tabs button.active, .chip.on {
   justify-content: center;
   text-align: center;
   font-weight: 900;
-  font-size: 16px;
-  line-height: 20px;
+  font-size: 14px;
+  line-height: 16px;
   background:
     radial-gradient(circle, transparent 62%, currentColor 63%),
     repeating-radial-gradient(circle at 30% 40%, transparent 0 2px, rgba(0, 0, 0, 0.05) 2px 3px);
@@ -1028,26 +1044,194 @@ nav.tabs button.active, .chip.on {
   flex-wrap: wrap;
   gap: 16px;
   grid-column: 1;
+  align-self: end;
 }
 .landing-cta .btn { min-height: 56px; padding: 0 28px; font-size: 18px; }
 .landing-cta .btn:not(.primary) { background: var(--surface); }
 
-.landing-hero-progress { grid-column: 1; width: 100%; max-width: 480px; }
-.landing-hero-progress .progress-track { width: 100%; }
-.landing-hero-progress .progress-fill {
-  width: 55%;
-  animation: landingFill 1.2s ease forwards;
+.war-receipt {
+  margin-top: 24px;
+  width: 100%;
+  padding: 22px 20px 32px;
+  background: #1B2236;
+  border: 3px solid #14161F;
+  border-radius: 6px;
+  box-shadow: 5px 6px 0 rgba(11, 14, 23, 0.88);
+  transform: rotate(-0.8deg);
+  transform-origin: center center;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  min-width: 0;
 }
-@keyframes landingFill {
-  from { width: 0; }
-  to { width: 55%; }
+
+.war-receipt-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
 }
-.landing-progress-labels {
+
+.war-receipt-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.war-receipt-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  background: #C8FF00;
+  color: #14161F;
+  font-weight: 800;
+  font-size: 13px;
+  line-height: 18px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.war-receipt-live {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: #9AA4B8;
+}
+
+.war-receipt-readouts {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 18px;
+  color: #9AA4B8;
+  white-space: nowrap;
+}
+
+.war-receipt-progress b {
+  color: #C8FF00;
+  font-weight: 800;
+}
+
+.war-receipt-hours {
+  color: #9AA4B8;
+}
+
+.war-receipt-hours b {
+  color: #F7F4EB;
+  font-weight: 800;
+}
+
+.war-receipt[data-state="E-03"] .war-receipt-hours b {
+  color: #FF3B30;
+}
+
+.war-receipt-slip {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 16px 0 20px;
+  padding: 16px 14px 18px;
+  background: #F7F4EB;
+  border: 2px solid #14161F;
+  border-radius: 4px;
+  box-shadow: 3px 3px 0 #14161F;
+}
+
+.war-receipt-badge {
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  border: 2px solid #14161F;
+  background: #14161F;
+  color: #C8FF00;
+  font-weight: 800;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.war-receipt-badge.is-cobalt {
+  background: #2E6BFF;
+  color: #fff;
+}
+
+.war-receipt-badge.is-orange {
+  background: #FF6B00;
+  color: #fff;
+}
+
+.war-receipt-badge.is-crimson {
+  background: #FF3B30;
+  color: #fff;
+}
+
+.war-receipt-copy {
+  min-width: 0;
+}
+
+.war-receipt-title {
+  color: #14161F;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+.war-receipt-sub {
+  margin-top: 2px;
+  color: #4A5368;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 500;
+}
+
+.war-receipt-track-wrap {
+  margin-top: 12px;
+}
+
+.war-receipt-track {
+  position: relative;
+  height: 12px;
+  background: #111624;
+  border: 2px solid #14161F;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.war-receipt-fill {
+  height: 100%;
+  width: 34%;
+  background: #C8FF00;
+  transition: width 220ms ease;
+}
+
+.war-receipt-caution {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 34%;
+  width: 10%;
+  background: repeating-linear-gradient(
+    45deg,
+    #FF3B30 0 6px,
+    #c42820 6px 12px
+  );
+}
+
+.war-receipt-caution[hidden] {
+  display: none;
+}
+
+.war-receipt-ticks {
   display: flex;
   justify-content: space-between;
-  color: var(--on-dark-soft);
   margin-top: 6px;
-  font-size: 14px;
+  color: #9AA4B8;
+  font-size: 12px;
+  line-height: 16px;
 }
 
 /* ── Lower home sections ── */
@@ -1426,11 +1610,16 @@ nav.tabs button { background: var(--surface); }
   .play-fan { gap: 12px; }
   .play-card { width: 132px; height: 175px; margin-left: 0; }
   .hero-stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+  .play-zone { grid-row: 1 / span 3; --play-row: 100%; }
+  .play-fan { flex-wrap: wrap; width: 100%; }
+  .play-card { width: min(132px, calc((100% - 36px) / 4)); height: auto; min-height: 175px; aspect-ratio: 132 / 175; }
+  .war-receipt { padding: 16px 16px; }
+  .war-receipt-title { font-size: 13px; }
   .card-name { font-size: 16px; }
   .deck-stat .v { font-size: 44px; line-height: 48px; }
   .g3, .landing-highlights { grid-template-columns: repeat(3, 1fr); }
-  .board { width: 250px; min-height: 180px; }
-  .work-order { width: 210px; }
+  .board { width: 250px; min-height: 156px; }
+  .work-order { width: 210px; min-height: 168px; }
   .hazard-tape { height: 36px; }
 }
 
@@ -1450,12 +1639,24 @@ nav.tabs button { background: var(--surface); }
     padding: 20px 16px 16px;
     gap: 16px;
   }
-  .hero-copy, .play-zone, .collage, .landing-cta, .landing-hero-progress { grid-column: 1; grid-row: auto; }
+  .hero-copy, .play-zone, .collage, .landing-cta { grid-column: 1; grid-row: auto; }
   .hero-copy { order: 1; }
   .play-zone { order: 2; }
   .collage { order: 3; }
-  .landing-cta { order: 4; }
-  .landing-hero-progress { order: 5; }
+  .landing-cta { order: 4; align-self: auto; margin-top: 0; }
+  .war-receipt {
+    transform: none;
+    margin-top: 24px;
+    flex: 0 0 auto;
+    width: 100%;
+  }
+  .play-fan { width: 100%; }
+  .war-receipt-top,
+  .war-receipt-readouts,
+  .war-receipt-slip {
+    flex-wrap: wrap;
+  }
+  .war-receipt-readouts { white-space: normal; }
   .title-plate { transform: skewX(-6deg); max-width: 100%; }
   .title-plate h1 { transform: skewX(6deg); font-size: 56px; line-height: 60px; white-space: nowrap; }
   .extra-bar { font-size: 16px; line-height: 24px; transform: skewX(-6deg); }
@@ -1480,7 +1681,7 @@ nav.tabs button { background: var(--surface); }
   .play-card:nth-child(3) { transform: rotate(2deg); }
   .play-card:nth-child(4) { transform: rotate(-2deg); }
   .play-card.is-selected, .play-card:focus-visible { transform: translateY(-8px) rotate(0deg); }
-  .stamp { width: 58px; height: 58px; font-size: 11px; line-height: 14px; right: 2px; bottom: 2px; }
+  .stamp { width: 52px; height: 52px; font-size: 11px; line-height: 14px; right: 2px; bottom: 2px; }
   .collage { flex-direction: column; align-items: stretch; }
   .board, .work-order { width: 100%; transform: none; }
   .landing-cta { flex-direction: column; }
@@ -1502,10 +1703,13 @@ nav.tabs button { background: var(--surface); }
   .page-nav .nav-inner { padding: 8px 12px; }
 }
 
+@media (max-width: 768px) {
+  .war-receipt { transform: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .hazard-tape-track,
-  .landing-hero-progress .progress-fill,
   .deck-stat.is-flip .v,
   .stamp.is-on,
   .play-card.is-slam,
@@ -1515,5 +1719,5 @@ nav.tabs button { background: var(--surface); }
   .stamp.is-on, .stamp.is-out {
     transform: rotate(-12deg) scale(1);
   }
-  .landing-hero-progress .progress-fill { width: 55%; }
+  .war-receipt-fill { transition: none; }
 }

@@ -6,7 +6,7 @@
 <title>需求风暴 · Requirement Storm — 半合作竞技桌游</title>
 <meta name="description" content="一款把互联网 Sprint 做成桌游的半合作竞技游戏。一起把需求推上线，暗中争夺 MVP —— 适合产品、设计、研发聚会破冰。">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<link rel="stylesheet" href="shared/ui.css?v=warroom-v2.2">
+<link rel="stylesheet" href="shared/ui.css?v=warroom-v2.3">
 </head>
 <body class="page-home">
 
@@ -81,6 +81,38 @@
       </button>
     </div>
     <p class="visually-hidden" id="stampLive" aria-live="polite"></p>
+
+    <aside class="war-receipt" id="warReceipt" aria-label="P0 战情回执单">
+      <div class="war-receipt-top">
+        <div class="war-receipt-brand">
+          <span class="war-receipt-chip">战情回执 · SPRINT 01</span>
+          <span class="war-receipt-live">LIVE</span>
+        </div>
+        <div class="war-receipt-readouts">
+          <span class="war-receipt-progress">进度 <b id="receiptProgress">68</b> / 200</span>
+          <span class="war-receipt-hours" id="receiptHours">剩 <b>24h</b></span>
+        </div>
+      </div>
+      <div class="war-receipt-slip">
+        <span class="war-receipt-badge" id="receiptBadge">待出牌</span>
+        <div class="war-receipt-copy">
+          <p class="war-receipt-title" id="receiptTitle">点上方任意一张牌，试一回合真实 Sprint</p>
+          <p class="war-receipt-sub" id="receiptSub">每回合 40h 工时预算，一边把需求推到 200，一边抢唯一 MVP。</p>
+        </div>
+      </div>
+      <div class="war-receipt-track-wrap">
+        <div class="war-receipt-track" aria-hidden="true">
+          <div class="war-receipt-fill" id="receiptFill"></div>
+          <div class="war-receipt-caution" id="receiptCaution" hidden></div>
+        </div>
+        <div class="war-receipt-ticks">
+          <span>立项 40</span>
+          <span>推进 100</span>
+          <span>冲刺 160</span>
+          <span>上线 200</span>
+        </div>
+      </div>
+    </aside>
   </div>
 
   <div class="collage">
@@ -106,12 +138,6 @@
   <div class="landing-cta">
     <a class="btn primary" href="需求风暴规则.html">阅读完整规则</a>
     <a class="btn" href="requirement-storm-dashboard.html">探索牌库数据</a>
-  </div>
-  <div class="landing-hero-progress" aria-hidden="true">
-    <div class="progress-track"><div class="progress-fill"></div></div>
-    <div class="landing-progress-labels">
-      <span>立项</span><span>推进</span><span>冲刺</span><span>上线</span>
-    </div>
   </div>
 </section>
 
@@ -267,30 +293,130 @@
   var cards = Array.prototype.slice.call(fan.querySelectorAll('.play-card'));
   var current = null;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var receipt = document.getElementById('warReceipt');
+  var receiptProgress = document.getElementById('receiptProgress');
+  var receiptHours = document.getElementById('receiptHours');
+  var receiptBadge = document.getElementById('receiptBadge');
+  var receiptTitle = document.getElementById('receiptTitle');
+  var receiptSub = document.getElementById('receiptSub');
+  var receiptFill = document.getElementById('receiptFill');
+  var receiptCaution = document.getElementById('receiptCaution');
+  var RECEIPTS = {
+    default: {
+      progress: '68',
+      hoursHtml: '剩 <b>24h</b>',
+      badge: '待出牌',
+      badgeClass: '',
+      title: '点上方任意一张牌，试一回合真实 Sprint',
+      sub: '每回合 40h 工时预算，一边把需求推到 200，一边抢唯一 MVP。',
+      fill: '34%',
+      caution: false
+    },
+    'S-01': {
+      progress: '74',
+      hoursHtml: '剩 <b>8h</b>',
+      badge: '需求 +6',
+      badgeClass: 'is-cobalt',
+      title: '核心模块落地：需求 68 → 74，工时 24h → 8h',
+      sub: '稳扎稳打推进主轨，距离下一个里程碑还差 26 点。',
+      fill: '37%',
+      caution: false
+    },
+    'B-02': {
+      progress: '68',
+      hoursHtml: '剩 <b>32h</b>',
+      badge: '工时 +8h',
+      badgeClass: 'is-orange',
+      title: '冰美式续命成功：剩余工时 24h → 32h',
+      sub: '0h 消耗白嫖 8 小时额度，这回合还能再打一张大牌。',
+      fill: '34%',
+      caution: false
+    },
+    'C-14': {
+      progress: '68',
+      hoursHtml: '剩 <b>24h</b>',
+      badge: '反制成功',
+      badgeClass: 'is-crimson',
+      title: '当场拦截产品经理甩锅，背刺伤害归零！',
+      sub: '0h 瞬发反制，保住本回合工时和绩效评分。',
+      fill: '34%',
+      caution: false
+    },
+    'E-03': {
+      progress: '68',
+      hoursHtml: '临时轨 <b>+20</b>',
+      badge: 'P0 插队',
+      badgeClass: 'is-crimson',
+      title: '老板临时加塞 20 点紧急轨：先完成额外 +3 分！',
+      sub: '全队工时告急，不接掉绩效，接了冲 MVP。',
+      fill: '34%',
+      caution: true
+    }
+  };
 
-  function slam(card) {
-    var prev = current;
+  function applyReceipt(key) {
+    var state = RECEIPTS[key] || RECEIPTS.default;
+    receipt.setAttribute('data-state', key);
+    receiptProgress.textContent = state.progress;
+    receiptHours.innerHTML = state.hoursHtml;
+    receiptBadge.textContent = state.badge;
+    receiptBadge.className = 'war-receipt-badge' + (state.badgeClass ? ' ' + state.badgeClass : '');
+    receiptTitle.textContent = state.title;
+    receiptSub.textContent = state.sub;
+    receiptFill.style.width = state.fill;
+    if (state.caution) {
+      receiptCaution.hidden = false;
+      receiptCaution.style.left = state.fill;
+      receiptCaution.style.width = '10%';
+    } else {
+      receiptCaution.hidden = true;
+    }
+  }
+
+  function clearStamps(prev) {
     cards.forEach(function (c) {
       c.classList.remove('is-selected', 'is-slam');
+      c.setAttribute('aria-pressed', 'false');
       var st = c.querySelector('.stamp');
       st.classList.remove('is-on', 'is-out');
     });
-    if (prev && prev !== card) {
+    if (prev) {
       prev.querySelector('.stamp').classList.add('is-out');
     }
+  }
+
+  function resetPlay() {
+    var prev = current;
+    clearStamps(prev);
+    current = null;
+    fan.classList.remove('is-picking');
+    applyReceipt('default');
+    live.textContent = '已收回出牌，回执回到待出牌';
+  }
+
+  function slam(card) {
+    if (current === card) {
+      resetPlay();
+      return;
+    }
+    var prev = current;
+    clearStamps(prev);
     current = card;
     fan.classList.add('is-picking');
     card.classList.add('is-selected');
+    card.setAttribute('aria-pressed', 'true');
     var stamp = card.querySelector('.stamp');
     void stamp.offsetWidth;
     stamp.classList.add('is-on');
     if (!reduce) {
       card.classList.add('is-slam');
     }
+    applyReceipt(card.getAttribute('data-id'));
     live.textContent = '已打出 ' + card.getAttribute('data-name') + '：' + card.getAttribute('data-stamp');
   }
 
   cards.forEach(function (card) {
+    card.setAttribute('aria-pressed', 'false');
     card.addEventListener('click', function () { slam(card); });
     card.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -299,6 +425,7 @@
       }
     });
   });
+  applyReceipt('default');
 
   var stats = document.getElementById('deckStats');
   if (stats && 'IntersectionObserver' in window && !reduce) {

@@ -6,7 +6,7 @@
 <title>需求风暴 · Requirement Storm — 半合作竞技桌游</title>
 <meta name="description" content="一款把互联网 Sprint 做成桌游的半合作竞技游戏。一起把需求推上线，暗中争夺 MVP —— 适合产品、设计、研发聚会破冰。">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<link rel="stylesheet" href="shared/ui.css?v=warroom-v2.3">
+<link rel="stylesheet" href="shared/ui.css?v=warroom-v2.6">
 </head>
 <body class="page-home">
 
@@ -37,10 +37,26 @@
 
 <section class="hero-stage landing-hero" aria-label="首屏号外">
   <div class="hero-copy">
-    <div class="title-plate">
-      <h1>需求风暴 <span class="bolt" aria-hidden="true"></span></h1>
+    <h1 class="hero-wordmark">
+      <svg class="hero-wordmark-svg" role="img" aria-label="需求风暴" viewBox="0 0 435 92" xmlns="http://www.w3.org/2000/svg">
+        <title>需求风暴</title>
+        <g class="hero-wordmark-blade" aria-hidden="true">
+          <polygon class="hero-wordmark-blade-shadow" points="4,100 216,91 428,86 216,99"></polygon>
+          <polygon class="hero-wordmark-blade-core" points="2,98 216,89 426,84 216,97"></polygon>
+        </g>
+        <g class="hero-wordmark-letters" transform="translate(14 84) rotate(-3.5) skewX(-13)">
+          <text class="hero-wordmark-shadow" x="0" y="0" transform="translate(6 7)" text-anchor="start">需求风暴</text>
+          <text class="hero-wordmark-face" x="0" y="0" text-anchor="start" paint-order="stroke fill"><tspan class="hero-wordmark-need" fill="#F7F4EB">需求</tspan><tspan class="hero-wordmark-storm" fill="#C8FF00">风暴</tspan></text>
+        </g>
+      </svg>
+    </h1>
+    <div class="hero-extra-row">
+      <p class="extra-bar"><span>号外：需求又改了</span></p>
+      <p class="hero-status-plate">
+        <span class="hero-status-dot" aria-hidden="true"></span>
+        <span class="hero-status-plate-text">研发中 · 敬请期待上线</span>
+      </p>
     </div>
-    <p class="extra-bar"><span>号外：需求又改了</span></p>
     <p class="hero-meta">SEMI-COOP · 3–4 人 · 单局 45–90 分钟</p>
     <p class="landing-hook">一款把互联网 Sprint 做成桌游的半合作竞技游戏 —— 一起把需求推上线，暗中争夺 MVP。</p>
   </div>
@@ -86,7 +102,7 @@
       <div class="war-receipt-top">
         <div class="war-receipt-brand">
           <span class="war-receipt-chip">战情回执 · SPRINT 01</span>
-          <span class="war-receipt-live">LIVE</span>
+          <span class="war-receipt-live">研发预览</span>
         </div>
         <div class="war-receipt-readouts">
           <span class="war-receipt-progress">进度 <b id="receiptProgress">68</b> / 200</span>
@@ -285,7 +301,7 @@
   <p>《需求风暴 · Requirement Storm》v1.2 · 工时是燃料，绩效是荣耀</p>
 </footer>
 
-<script src="shared/nav.js?v=warroom-v2.2"></script>
+<script src="shared/nav.js?v=warroom-v2.4"></script>
 <script>
 (function () {
   var fan = document.getElementById('playFan');

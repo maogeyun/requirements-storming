@@ -8,7 +8,12 @@ export const STEAM_OVERLAY_CHROME = {
   position: "static",
   pointerEvents: "none",
   blocksPlayTargets: false,
-  mustNotCover: [".hand-card", ".forced-window"],
+  mustNotCover: [
+    ".hand-card",
+    ".stage-card.req-face",
+    ".wr-end-turn",
+    ".forced-window",
+  ],
 } as const;
 
 /** Human-vs-AI uses the local rules engine and does not wait on Steam. */

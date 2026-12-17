@@ -1073,23 +1073,24 @@ export default function PlayShellPage() {
   const avatarTones = ["#2E6BFF", "#00C2A8", "#7B61FF", "#FF6B00"];
 
   return (
-    <main
-      className={`table-shell card-table war-table ${overlayOpen ? "overlay-open" : ""}`}
-      style={{ ["--wr-select-opacity" as string]: String(selectStrokeOpacity) }}
-      onClick={(e) => {
-        const target = e.target as HTMLElement | null;
-        if (!target) return;
-        if (
-          target.closest(
-            ".hand-card, .war-hud, .war-opp, .war-banner, .forced-window, .settlement-layer, .target-row, .stage-card, .table-detail-layer, .log-drawer, .phase-bar, .hand-head, .perf-bar-overlay, .mid-ritual-board, .wr-cta, .phase-rail",
-          )
-        ) {
-          return;
-        }
-        clearCardSelection();
-      }}
-    >
+    <div className="play-steam-frame">
       <SteamShellChrome />
+      <main
+        className={`table-shell card-table war-table ${overlayOpen ? "overlay-open" : ""}`}
+        style={{ ["--wr-select-opacity" as string]: String(selectStrokeOpacity) }}
+        onClick={(e) => {
+          const target = e.target as HTMLElement | null;
+          if (!target) return;
+          if (
+            target.closest(
+              ".hand-card, .war-hud, .war-opp, .war-banner, .forced-window, .settlement-layer, .target-row, .stage-card, .table-detail-layer, .log-drawer, .phase-bar, .hand-head, .perf-bar-overlay, .mid-ritual-board, .wr-cta, .phase-rail",
+            )
+          ) {
+            return;
+          }
+          clearCardSelection();
+        }}
+      >
       {botFlash && (
         <div className="bot-flash" role="status" aria-live="polite">
           {botFlash}
@@ -1791,6 +1792,7 @@ export default function PlayShellPage() {
           </div>
         </div>,
       )}
-    </main>
+      </main>
+    </div>
   );
 }

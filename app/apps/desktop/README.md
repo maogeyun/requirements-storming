@@ -103,7 +103,7 @@ pnpm --filter @rs/desktop build:steam:linux
 
 ### 浮层
 
-「打开 Steam 浮层」调用 `ISteamFriends::ActivateGameOverlay("Friends")`，只打开 Steam 自己的浮层，不是邀请进房。壳保持现有窗口模式，不铺一层挡住点击的罩子。状态条是普通文档流（`position: static`，`pointer-events: none`），不覆盖 `/play` 的点选出牌（`.hand-card`）和强制窗（`.forced-window`）。人机不依赖浮层。
+「打开 Steam 浮层」调用 `ISteamFriends::ActivateGameOverlay("Friends")`，只打开 Steam 自己的浮层，不是邀请进房。壳保持现有窗口模式，不铺一层挡住点击的罩子。状态条是普通文档流（`position: static`，`pointer-events: none`），放在 v2.0 牌桌网格之外的顶栏里，不覆盖 `/play` 的手牌（`.hand-card`）、需求卡、结束回合和强制窗（`.forced-window`）。强制窗打开时，全屏遮罩盖住状态条，状态条不能压在浮层按钮上面。人机不依赖浮层。
 
 ### 联机票据
 

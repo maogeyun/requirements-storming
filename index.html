@@ -6,12 +6,28 @@
 <title>需求风暴 · Requirement Storm — 半合作竞技桌游</title>
 <meta name="description" content="一款把互联网 Sprint 做成桌游的半合作竞技游戏。一起把需求推上线，暗中争夺 MVP —— 适合产品、设计、研发聚会破冰。">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<link rel="stylesheet" href="shared/ui.css?v=pacman-7">
+<link rel="stylesheet" href="shared/ui.css?v=warroom-v2">
 </head>
-<body class="has-site-nav">
+<body class="page-home">
+
+<div class="hazard-tape hazard-tape--left" aria-hidden="true">
+  <div class="hazard-tape-track">
+    <div class="hazard-tape-copy">
+      <span>P0 事故 · 加急</span><span>P0 事故 · 加急</span><span>P0 事故 · 加急</span><span>P0 事故 · 加急</span>
+      <span>P0 事故 · 加急</span><span>P0 事故 · 加急</span><span>P0 事故 · 加急</span><span>P0 事故 · 加急</span>
+    </div>
+    <div class="hazard-tape-copy">
+      <span>P0 事故 · 加急</span><span>P0 事故 · 加急</span><span>P0 事故 · 加急</span><span>P0 事故 · 加急</span>
+      <span>P0 事故 · 加急</span><span>P0 事故 · 加急</span><span>P0 事故 · 加急</span><span>P0 事故 · 加急</span>
+    </div>
+  </div>
+</div>
 
 <header class="site-nav">
-  <a class="site-brand" href="index.html">👾 需求风暴</a>
+  <a class="site-brand" href="index.html">
+    <span class="site-brand-mark"><span>需求风暴</span></span>
+    <span class="bolt" aria-hidden="true"></span>
+  </a>
   <nav class="site-links">
     <a href="index.html">首页</a>
     <a href="需求风暴规则.html">规则手册</a>
@@ -19,18 +35,77 @@
   </nav>
 </header>
 
-<header class="landing-hero hero">
-  <div class="arcade-hero-deco" aria-hidden="true">
-    <span class="ghost ghost-blinky"></span>
-    <div class="pac-icon"></div>
-    <span class="ghost ghost-inky"></span>
+<section class="hero-stage landing-hero" aria-label="首屏号外">
+  <div class="hero-copy">
+    <div class="title-plate">
+      <h1>需求风暴 <span class="bolt" aria-hidden="true"></span></h1>
+    </div>
+    <p class="extra-bar"><span>号外：需求又改了</span></p>
+    <p class="hero-meta">SEMI-COOP · 3–4 人 · 单局 45–90 分钟</p>
+    <p class="landing-hook">一款把互联网 Sprint 做成桌游的半合作竞技游戏 —— 一起把需求推上线，暗中争夺 MVP。</p>
   </div>
-  <div class="badge">SEMI-COOP · 3–4 人 · 单局 45–90 分钟</div>
-  <h1 class="title">需求风暴</h1>
-  <p class="landing-hook">一款把互联网 Sprint 做成桌游的半合作竞技游戏 —— 一起把需求推上线，暗中争夺 MVP。</p>
+
+  <div class="play-zone">
+    <p class="play-hint">点一张牌，看看会发生什么</p>
+    <div class="play-fan" id="playFan">
+      <button class="play-card" type="button" data-id="S-01" data-name="写代码" data-stamp="需求 +6" data-rarity="N">
+        <span class="card-top"><span>S-01</span><span class="gem" aria-hidden="true"></span></span>
+        <span class="card-ico ico-code" aria-hidden="true"></span>
+        <span class="card-name">写代码</span>
+        <span class="card-desc">需求+6</span>
+        <span class="card-hours">16h</span>
+        <span class="stamp" aria-hidden="true">需求 +6</span>
+      </button>
+      <button class="play-card" type="button" data-id="B-02" data-name="咖啡续命" data-stamp="+8h" data-rarity="N">
+        <span class="card-top"><span>B-02</span><span class="gem" aria-hidden="true"></span></span>
+        <span class="card-ico ico-coffee" aria-hidden="true"></span>
+        <span class="card-name">咖啡续命</span>
+        <span class="card-desc">本回合立即+8h</span>
+        <span class="card-hours">0h</span>
+        <span class="stamp" aria-hidden="true">+8h</span>
+      </button>
+      <button class="play-card" type="button" data-id="C-14" data-name="背刺反制" data-stamp="反制成功" data-rarity="R">
+        <span class="card-top"><span>C-14</span><span class="gem" aria-hidden="true"></span></span>
+        <span class="card-ico ico-counter" aria-hidden="true"></span>
+        <span class="card-name">背刺反制</span>
+        <span class="card-desc">抵消一次针对你的互动</span>
+        <span class="card-hours">0h</span>
+        <span class="stamp" aria-hidden="true">反制成功</span>
+      </button>
+      <button class="play-card" type="button" data-id="E-03" data-name="老板加塞" data-stamp="加急">
+        <span class="card-top"><span>E-03</span></span>
+        <span class="card-ico ico-rush" aria-hidden="true"></span>
+        <span class="card-name">老板加塞</span>
+        <span class="card-desc">临时轨20，先完成+3</span>
+        <span class="stamp" aria-hidden="true">加急</span>
+      </button>
+    </div>
+    <p class="visually-hidden" id="stampLive" aria-live="polite"></p>
+  </div>
+
+  <div class="collage">
+    <div class="board" aria-hidden="true">
+      <div class="notes">
+        <div class="sticky n1">甩锅</div>
+        <div class="sticky n2">抢功</div>
+        <div class="sticky n3">暗标</div>
+        <div class="sticky n4">加班</div>
+      </div>
+    </div>
+    <div class="work-order">
+      <div class="work-head">加急工单</div>
+      <div class="work-body">
+        <p>需求总进度 <b class="num">200</b></p>
+        <p>里程碑：<b class="num">40 / 100 / 160 / 200</b></p>
+        <p>每 Turn 预算：<b class="num">40</b> 工时 / 人</p>
+        <p>推荐 3–4 人组局</p>
+      </div>
+    </div>
+  </div>
+
   <div class="landing-cta">
-    <a class="btn primary" href="需求风暴规则.html">📖 阅读完整规则</a>
-    <a class="btn" href="requirement-storm-dashboard.html">🃏 探索牌库数据</a>
+    <a class="btn primary" href="需求风暴规则.html">阅读完整规则</a>
+    <a class="btn" href="requirement-storm-dashboard.html">探索牌库数据</a>
   </div>
   <div class="landing-hero-progress" aria-hidden="true">
     <div class="progress-track"><div class="progress-fill"></div></div>
@@ -38,23 +113,39 @@
       <span>立项</span><span>推进</span><span>冲刺</span><span>上线</span>
     </div>
   </div>
-</header>
+</section>
+
+<div class="hazard-tape hazard-tape--right" aria-hidden="true">
+  <div class="hazard-tape-track">
+    <div class="hazard-tape-copy">
+      <span>P0 事故 · 加急</span><span>P0 事故 · 加急</span><span>P0 事故 · 加急</span><span>P0 事故 · 加急</span>
+      <span>P0 事故 · 加急</span><span>P0 事故 · 加急</span><span>P0 事故 · 加急</span><span>P0 事故 · 加急</span>
+    </div>
+    <div class="hazard-tape-copy">
+      <span>P0 事故 · 加急</span><span>P0 事故 · 加急</span><span>P0 事故 · 加急</span><span>P0 事故 · 加急</span>
+      <span>P0 事故 · 加急</span><span>P0 事故 · 加急</span><span>P0 事故 · 加急</span><span>P0 事故 · 加急</span>
+    </div>
+  </div>
+</div>
 
 <div class="wrap">
 
   <section id="why">
-    <h2><span class="bar"></span>为什么玩</h2>
+    <h2><span><span class="bar"></span>为什么玩</span></h2>
     <p class="lead">不是枯燥的规则说明，而是把互联网人的日常梗，变成一局能笑能吵的 Sprint。</p>
     <div class="grid g3">
-      <div class="card card-sketch">
+      <div class="card card-sketch head-card">
+        <span class="head-no">01</span>
         <h3>荒诞真实的职场</h3>
         <p class="note">需求变更、甩锅、抢功 —— 那些开会时不好说出口的槽点，都变成了可以打出的卡牌。</p>
       </div>
-      <div class="card card-sketch">
+      <div class="card card-sketch head-card tone-crimson">
+        <span class="head-no">02</span>
         <h3>合作与背刺并存</h3>
         <p class="note">进度条必须全员合力才能推完，但 MVP 的荣耀只有一个人能拿走 —— 笑里藏刀，才是真实 Sprint。</p>
       </div>
-      <div class="card card-sketch">
+      <div class="card card-sketch head-card tone-orange">
+        <span class="head-no">03</span>
         <h3>每局都有故事</h3>
         <p class="note">随机事件、隐藏目标、突发状况 —— 没有两局相同的复盘，只有不同的「这需求怎么又变了」。</p>
       </div>
@@ -62,20 +153,20 @@
   </section>
 
   <section id="audience">
-    <h2><span class="bar"></span>适合谁</h2>
+    <h2><span><span class="bar"></span>适合谁</span></h2>
     <div class="grid g3">
-      <div class="landing-scenario">
-        <div class="ico">💼</div>
+      <div class="landing-scenario head-card tone-teal">
+        <div class="ico" aria-hidden="true"></div>
         <h3>产品 / 设计 / 研发聚会</h3>
         <p>团建破冰、吐槽大会、Sprint 复盘后的余兴 —— 玩过的人会自动开始对号入座。</p>
       </div>
-      <div class="landing-scenario">
-        <div class="ico">🌱</div>
+      <div class="landing-scenario head-card">
+        <div class="ico" aria-hidden="true"></div>
         <h3>桌游新手友好</h3>
         <p>目标一句话就能懂：推需求、争 MVP。边玩边学，不用先背一整本规则。</p>
       </div>
-      <div class="landing-scenario">
-        <div class="ico">🧠</div>
+      <div class="landing-scenario head-card tone-violet">
+        <div class="ico" aria-hidden="true"></div>
         <h3>策略爱好者</h3>
         <p>暗标心理战、资源取舍、时机判断 —— 轻量上手，但博弈深度足够撑多局。</p>
       </div>
@@ -84,14 +175,14 @@
   </section>
 
   <section id="experience">
-    <h2><span class="bar"></span>核心体验一览</h2>
+    <h2><span><span class="bar"></span>核心体验一览</span></h2>
     <p class="lead">同一条需求、两种心态 —— 这是《需求风暴》最独特的张力。</p>
     <div class="landing-tension">
       <div class="tension-side tension-coop">
         <span class="tension-label">全员合作</span>
         <span class="tension-desc">公共进度条 · 需求必须一起推上线</span>
       </div>
-      <div class="tension-arrow">⇄</div>
+      <div class="tension-arrow"><span>VS</span></div>
       <div class="tension-side tension-compete">
         <span class="tension-label">暗中竞争</span>
         <span class="tension-desc">个人绩效 · 荣耀只属于 MVP</span>
@@ -101,57 +192,128 @@
       <a class="landing-highlight" href="需求风暴规则.html#bid">
         <h3>暗标冲刺</h3>
         <p>里程碑前的秘密对赌 —— 虚张声势还是孤注一掷？</p>
-        <span class="hl-link">规则详解 →</span>
+        <span class="hl-link"><span>规则详解 →</span></span>
       </a>
       <a class="landing-highlight" href="需求风暴规则.html#cards">
         <h3>互动卡牌</h3>
         <p>甩锅、抢功、反制 —— 把「半合作」三个字玩出味道。</p>
-        <span class="hl-link">卡牌体系 →</span>
+        <span class="hl-link"><span>卡牌体系 →</span></span>
       </a>
       <a class="landing-highlight" href="需求风暴规则.html#okr">
         <h3>隐藏 OKR</h3>
         <p>每人揣着一个秘密目标，不到结算不知道谁才是真正的赢家。</p>
-        <span class="hl-link">OKR 列表 →</span>
+        <span class="hl-link"><span>OKR 列表 →</span></span>
       </a>
     </div>
   </section>
 
   <section id="deck">
-    <h2><span class="bar"></span>牌库规模</h2>
+    <h2><span><span class="bar"></span>牌库规模</span></h2>
     <div class="landing-deck-teaser card">
-      <div class="deck-stats">
+      <div class="deck-stats" id="deckStats">
         <div class="deck-stat"><span class="v">42</span><span class="l">行动牌</span></div>
         <div class="deck-stat"><span class="v">9</span><span class="l">事件牌</span></div>
         <div class="deck-stat"><span class="v">6</span><span class="l">需求卡</span></div>
         <div class="deck-stat"><span class="v">6</span><span class="l">隐藏 OKR</span></div>
       </div>
-      <p class="note">技能、协作、事件、需求 —— 四类卡牌驱动每一局 Sprint，组合出不同的职场荒诞剧。</p>
-      <a class="btn primary" href="requirement-storm-dashboard.html">查看完整牌库 →</a>
+      <div class="deck-copy">
+        <p class="note">技能、协作、事件、需求 —— 四类卡牌驱动每一局 Sprint，组合出不同的职场荒诞剧。</p>
+        <a class="btn primary" href="requirement-storm-dashboard.html">查看完整牌库 →</a>
+      </div>
     </div>
   </section>
 
   <section class="landing-hub-section">
-    <h2><span class="bar"></span>深入了解</h2>
+    <h2><span><span class="bar"></span>深入了解</span></h2>
     <div class="hub-cards">
       <a class="hub-card" href="需求风暴规则.html">
-        <div class="ico">📖</div>
+        <div class="hub-tag"><span>交互规则 · 模拟器 · FAQ</span></div>
         <div class="nm">规则手册</div>
         <div class="ds">交互规则 · 模拟器 · FAQ</div>
       </a>
       <a class="hub-card" href="requirement-storm-dashboard.html">
-        <div class="ico">🃏</div>
+        <div class="hub-tag"><span>筛选 · 排序 · 数据图表</span></div>
         <div class="nm">卡牌管理</div>
         <div class="ds">筛选 · 排序 · 数据图表</div>
       </a>
     </div>
   </section>
 
-  <footer class="site-footer">
-    <p>《需求风暴 · Requirement Storm》v1.2 · 工时是燃料，绩效是荣耀</p>
-  </footer>
-
 </div>
 
-<script src="shared/nav.js?v=pacman-7"></script>
+<div class="hazard-tape hazard-tape--footer hazard-tape--left" aria-hidden="true">
+  <div class="hazard-tape-track">
+    <div class="hazard-tape-copy">
+      <span>P0 事故 · 加急</span><span>P0 事故 · 加急</span><span>P0 事故 · 加急</span><span>P0 事故 · 加急</span>
+      <span>P0 事故 · 加急</span><span>P0 事故 · 加急</span><span>P0 事故 · 加急</span><span>P0 事故 · 加急</span>
+    </div>
+    <div class="hazard-tape-copy">
+      <span>P0 事故 · 加急</span><span>P0 事故 · 加急</span><span>P0 事故 · 加急</span><span>P0 事故 · 加急</span>
+      <span>P0 事故 · 加急</span><span>P0 事故 · 加急</span><span>P0 事故 · 加急</span><span>P0 事故 · 加急</span>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer wrap">
+  <div class="brand-mini"><span>需求风暴</span></div>
+  <p>《需求风暴 · Requirement Storm》v1.2 · 工时是燃料，绩效是荣耀</p>
+</footer>
+
+<script src="shared/nav.js?v=warroom-v2"></script>
+<script>
+(function () {
+  var fan = document.getElementById('playFan');
+  var live = document.getElementById('stampLive');
+  var cards = Array.prototype.slice.call(fan.querySelectorAll('.play-card'));
+  var current = null;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function slam(card) {
+    var prev = current;
+    cards.forEach(function (c) {
+      c.classList.remove('is-selected', 'is-slam');
+      var st = c.querySelector('.stamp');
+      st.classList.remove('is-on', 'is-out');
+    });
+    if (prev && prev !== card) {
+      prev.querySelector('.stamp').classList.add('is-out');
+    }
+    current = card;
+    fan.classList.add('is-picking');
+    card.classList.add('is-selected');
+    var stamp = card.querySelector('.stamp');
+    void stamp.offsetWidth;
+    stamp.classList.add('is-on');
+    if (!reduce) {
+      card.classList.add('is-slam');
+    }
+    live.textContent = '已打出 ' + card.getAttribute('data-name') + '：' + card.getAttribute('data-stamp');
+  }
+
+  cards.forEach(function (card) {
+    card.addEventListener('click', function () { slam(card); });
+    card.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        slam(card);
+      }
+    });
+  });
+
+  var stats = document.getElementById('deckStats');
+  if (stats && 'IntersectionObserver' in window && !reduce) {
+    var seen = false;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting && !seen) {
+          seen = true;
+          stats.querySelectorAll('.deck-stat').forEach(function (el) { el.classList.add('is-flip'); });
+        }
+      });
+    }, { threshold: 0.4 });
+    io.observe(stats);
+  }
+})();
+</script>
 </body>
 </html>

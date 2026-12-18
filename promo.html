@@ -8,7 +8,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="shared/ui.css?v=warroom-v2.6">
-<link rel="stylesheet" href="shared/promo.css?v=promo-v2.4.1">
+<link rel="stylesheet" href="shared/promo.css?v=promo-v2.5">
 </head>
 <body class="page-promo">
 
@@ -179,7 +179,7 @@
           </div>
         </div>
         <div class="promo-legend" id="legendSlot" hidden>
-          <button class="play-card promo-legend-card" type="button" id="legendCard" data-id="X-99" data-name="需求冻结令" data-stamp="梦里什么都有" aria-pressed="false">
+          <button class="play-card promo-legend-card" type="button" id="legendCard" data-id="X-99" data-name="需求冻结令" data-stamp="梦里什么都有" aria-pressed="false" aria-haspopup="dialog" aria-controls="legendModal">
             <span class="card-top"><span>X-99</span><span class="promo-legend-gem" aria-hidden="true"></span></span>
             <span class="card-ico promo-legend-ico" aria-hidden="true"></span>
             <span class="card-name">需求冻结令</span>
@@ -442,8 +442,46 @@
   </div>
 </div>
 
+<div class="promo-legend-modal" id="legendModal" hidden>
+  <button class="promo-legend-modal-scrim" type="button" data-legend-close aria-label="关闭传说卡弹窗"></button>
+  <div class="promo-legend-modal-atmosphere" aria-hidden="true">
+    <div class="promo-legend-rays"></div>
+    <div class="promo-legend-flash"></div>
+    <div class="promo-legend-particles">
+      <span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+  </div>
+  <div
+    class="promo-legend-modal-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="legendModalTitle"
+    aria-describedby="legendModalDesc"
+    tabindex="-1"
+  >
+    <div class="promo-legend-modal-panel">
+      <button class="promo-legend-modal-x" type="button" data-legend-close aria-label="关闭">×</button>
+      <div class="promo-legend-modal-card-wrap">
+        <article class="promo-legend-modal-card" aria-hidden="true">
+          <span class="promo-legend-foil"></span>
+          <span class="card-top"><span>X-99</span><span class="promo-legend-gem"></span></span>
+          <span class="card-ico promo-legend-ico"></span>
+          <span class="card-name">需求冻结令</span>
+          <span class="card-desc">0h · 「全场停止改需求 1 回合」</span>
+          <span class="stamp promo-legend-stamp is-on">梦里什么都有</span>
+        </article>
+      </div>
+      <p class="promo-legend-modal-kicker">隐藏传说解锁</p>
+      <h2 id="legendModalTitle">X-99 需求冻结令</h2>
+      <p id="legendModalDesc">0h · 全场停止改需求 1 回合。仅存于传说中的冻结令——盖章即梦里什么都有。</p>
+      <button class="promo-legend-modal-close" type="button" data-legend-close id="legendModalClose">收下传说</button>
+    </div>
+  </div>
+</div>
+
 <div class="promo-toast" id="promoToast" hidden role="status" aria-live="polite"></div>
 
-<script src="shared/promo.js?v=promo-v2.4"></script>
+<script src="shared/promo.js?v=promo-v2.5"></script>
 </body>
 </html>

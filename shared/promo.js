@@ -179,7 +179,64 @@
   var legendSlot = document.getElementById('legendSlot');
   var legendCard = document.getElementById('legendCard');
   var legendDismiss = document.getElementById('legendDismiss');
+  var legendModal = document.getElementById('legendModal');
+  var legendDialog = legendModal ? legendModal.querySelector('.promo-legend-modal-dialog') : null;
+  var legendModalClose = document.getElementById('legendModalClose');
   var legendUnlocked = false;
+  var legendOpen = false;
+  var legendLastFocus = null;
+  var legendEnterTimer = null;
+
+  function markLegendCardSelected() {
+    if (!legendCard) return;
+    var stamp = legendCard.querySelector('.stamp');
+    legendCard.classList.add('is-selected');
+    legendCard.setAttribute('aria-pressed', 'true');
+    if (stamp) {
+      stamp.classList.remove('is-out');
+      void stamp.offsetWidth;
+      stamp.classList.add('is-on');
+    }
+  }
+
+  function closeLegendModal() {
+    if (!legendModal || !legendOpen) return;
+    legendOpen = false;
+    clearTimeout(legendEnterTimer);
+    legendModal.classList.remove('is-enter');
+    legendModal.hidden = true;
+    document.body.style.overflow = '';
+    if (legendLastFocus && typeof legendLastFocus.focus === 'function') {
+      try { legendLastFocus.focus(); } catch (err) { /* ignore */ }
+    }
+    legendLastFocus = null;
+  }
+
+  function openLegendModal() {
+    if (!legendModal) return;
+    if (bossMode && !bossMode.hidden) return;
+    if (boss && !boss.hidden) closeBoss();
+    if (!lightbox.hidden) closeLightbox();
+    if (!drawer.hidden) closeDrawer();
+    clearTimeout(legendEnterTimer);
+    legendLastFocus = document.activeElement;
+    legendOpen = true;
+    legendModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    markLegendCardSelected();
+    live.textContent = '已揭开传说卡：X-99 需求冻结令';
+    // Restart entrance without leftover animation class / duplicate timers
+    legendModal.classList.remove('is-enter');
+    void legendModal.offsetWidth;
+    if (!reduce) legendModal.classList.add('is-enter');
+    legendEnterTimer = window.setTimeout(function () {
+      if (legendModal) legendModal.classList.remove('is-enter');
+    }, reduce ? 0 : 720);
+    var focusTarget = legendModalClose || legendDialog;
+    if (focusTarget && typeof focusTarget.focus === 'function') {
+      try { focusTarget.focus(); } catch (err) { /* ignore */ }
+    }
+  }
 
   function unlockLegend() {
     if (legendUnlocked) return;
@@ -187,6 +244,7 @@
     combo.hidden = false;
     if (legendSlot) legendSlot.hidden = false;
     live.textContent = '4/4 连击解锁隐藏传说卡：X-99 需求冻结令';
+    openLegendModal();
   }
 
   function maybeCombo() {
@@ -195,19 +253,12 @@
 
   if (legendCard) {
     legendCard.addEventListener('click', function () {
-      var stamp = legendCard.querySelector('.stamp');
-      legendCard.classList.add('is-selected');
-      legendCard.setAttribute('aria-pressed', 'true');
-      if (stamp) {
-        stamp.classList.remove('is-out');
-        void stamp.offsetWidth;
-        stamp.classList.add('is-on');
-      }
-      live.textContent = '已盖章：梦里什么都有';
+      openLegendModal();
     });
   }
   if (legendDismiss) {
     legendDismiss.addEventListener('click', function () {
+      closeLegendModal();
       if (legendSlot) legendSlot.hidden = true;
       if (legendCard) {
         legendCard.classList.remove('is-selected');
@@ -215,6 +266,11 @@
         var stamp = legendCard.querySelector('.stamp');
         if (stamp) stamp.classList.remove('is-on', 'is-out');
       }
+    });
+  }
+  if (legendModal) {
+    legendModal.querySelectorAll('[data-legend-close]').forEach(function (el) {
+      el.addEventListener('click', closeLegendModal);
     });
   }
 
@@ -457,13 +513,14 @@
     if (!boss) return;
     clearTimeout(bossCloseTimer);
     boss.hidden = true;
-    document.body.style.overflow = '';
+    if (!legendOpen) document.body.style.overflow = '';
     resetBossUi();
   }
 
   function openBoss() {
     if (!boss) return;
     if (bossMode && !bossMode.hidden) return;
+    if (legendOpen) closeLegendModal();
     resetBossUi();
     boss.hidden = false;
     document.body.style.overflow = 'hidden';
@@ -472,11 +529,12 @@
   function closeBossMode() {
     if (!bossMode) return;
     bossMode.hidden = true;
-    document.body.style.overflow = '';
+    if (!legendOpen) document.body.style.overflow = '';
   }
 
   function openBossMode() {
     if (!bossMode) return;
+    if (legendOpen) closeLegendModal();
     if (boss && !boss.hidden) closeBoss();
     if (!lightbox.hidden) closeLightbox();
     if (!drawer.hidden) closeDrawer();
@@ -554,6 +612,10 @@
     if (e.key === 'Escape') {
       if (bossMode && !bossMode.hidden) {
         closeBossMode();
+        return;
+      }
+      if (legendOpen) {
+        closeLegendModal();
         return;
       }
       if (!lightbox.hidden) closeLightbox();
